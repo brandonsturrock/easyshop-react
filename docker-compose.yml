@@ -1,0 +1,87 @@
+# EasyShop — docker compose skeleton.
+#
+# This file is intentionally a skeleton. Package P6 owns the full service
+# definitions (build contexts, env, health checks, depends_on, restart
+# policies). Do not add real services here outside of that package.
+
+networks:
+  easyshop:
+    driver: bridge
+
+services: {}
+
+# -----------------------------------------------------------------------------
+# Services to be filled in by P6 (ops: nginx + compose):
+#
+#   nginx               (:8080, edge — SPA + images + /api proxy, RUM injection)
+#   storefront-api       (:3000, Node BFF)
+#   catalog-service       (:3001)
+#   auth-service          (:3002)
+#   cart-service          (:3003)
+#   checkout-service      (:3004)
+#   payment-sim           (:3005)
+#   traffic-generator     (Playwright, run on demand via `make traffic`)
+#
+# services:
+#   nginx:
+#     build: ./ops/nginx
+#     ports:
+#       - "${NGINX_PORT:-8080}:8080"
+#     networks: [easyshop]
+#     depends_on:
+#       storefront-api:
+#         condition: service_healthy
+#     restart: unless-stopped
+#
+#   storefront-api:
+#     build: ./apps/storefront-api
+#     env_file: .env
+#     networks: [easyshop]
+#     depends_on:
+#       catalog-service: { condition: service_healthy }
+#       auth-service: { condition: service_healthy }
+#       cart-service: { condition: service_healthy }
+#       checkout-service: { condition: service_healthy }
+#     restart: unless-stopped
+#
+#   catalog-service:
+#     build: ./apps/catalog-service
+#     env_file: .env
+#     networks: [easyshop]
+#     restart: unless-stopped
+#
+#   auth-service:
+#     build: ./apps/auth-service
+#     env_file: .env
+#     networks: [easyshop]
+#     restart: unless-stopped
+#
+#   cart-service:
+#     build: ./apps/cart-service
+#     env_file: .env
+#     networks: [easyshop]
+#     restart: unless-stopped
+#
+#   checkout-service:
+#     build: ./apps/checkout-service
+#     env_file: .env
+#     networks: [easyshop]
+#     depends_on:
+#       cart-service: { condition: service_healthy }
+#       catalog-service: { condition: service_healthy }
+#       payment-sim: { condition: service_healthy }
+#     restart: unless-stopped
+#
+#   payment-sim:
+#     build: ./apps/payment-sim
+#     env_file: .env
+#     networks: [easyshop]
+#     restart: unless-stopped
+#
+#   traffic-generator:
+#     build: ./apps/traffic-generator
+#     env_file: .env
+#     networks: [easyshop]
+#     depends_on:
+#       nginx: { condition: service_started }
+#     profiles: ["traffic"]

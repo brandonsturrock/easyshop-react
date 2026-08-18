@@ -1,3 +1,17 @@
+# EasyShop — project context
+
+**If you are starting a fresh session, read these before doing anything:**
+
+1. `docs/build-log/README.md` — current state, which waves are done, what runs next.
+2. `docs/BUILD-PLAN.md` — the authoritative spec (architecture, latency budgets, work packages §10).
+3. `docs/build-log/wave-<N>.md` — what the most recent wave actually produced.
+
+EasyShop is a Dynatrace demo storefront: React SPA + nginx + a Node BFF over five in-memory
+services, plus a Playwright traffic generator. Not a production app. Instrumentation is
+OneAgent's job — never add an APM SDK, OpenTelemetry, or a database.
+
+---
+
 <!-- rtk-instructions v2 -->
 # RTK (Rust Token Killer) - Token-Optimized Commands
 

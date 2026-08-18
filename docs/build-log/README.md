@@ -1,0 +1,28 @@
+# EasyShop build log
+
+Wave-by-wave record of the build. **Read this first after a session clear** — it is the
+resume point. Each wave file states what exists on disk, what the contracts are, and what
+the next wave must do.
+
+## Read order for a fresh session
+1. This file (current state + next action).
+2. `docs/BUILD-PLAN.md` — the full authoritative spec. Section 10 has the work-package list.
+3. The most recent `wave-N.md` below.
+
+## Status
+
+| Wave | Packages | State |
+|---|---|---|
+| 1 | P1 scaffold+shared, P2 catalog-data | in progress |
+| 2 | P3 catalog+auth, P4 cart+checkout+payment, P5 BFF | not started |
+| 3 | P6 nginx + compose | not started |
+| 4 | P7a design system, P7b pages | not started |
+| 5 | P8 traffic generator, P9 Dynatrace tune | not started |
+
+## Wave summaries
+_(none yet)_
+
+## Standing decisions not in the plan file
+- **npm workspaces**, not pnpm (pnpm absent on this machine; one less dep on the VM).
+- Container base **node:22-bookworm-slim** — glibc, not alpine. Alpine/musl breaks OneAgent.
+- Repo is git-initialized; baseline commit `chore: init easyshop repo`.
