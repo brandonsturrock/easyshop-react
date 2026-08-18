@@ -1,0 +1,50 @@
+# Build context exclusions for every image in this repo.
+#
+# IMPORTANT: packages/catalog-data/images/ is deliberately NOT excluded.
+# The 50 product PNGs are copied into the nginx image and their (uncompressed)
+# weight is what produces the 2-4s LCP the demo targets.
+
+# Dependencies and build output — every image runs `npm ci` and builds inside
+# the build stage, so host artefacts must never leak in.
+node_modules
+**/node_modules
+dist
+**/dist
+dist-test
+**/dist-test
+*.tsbuildinfo
+**/*.tsbuildinfo
+
+# VCS + tooling
+.git
+.gitignore
+.github
+.rtk
+.vscode
+.idea
+.DS_Store
+**/.DS_Store
+
+# Docs and repo meta — not needed by any runtime image
+docs
+README.md
+CLAUDE.md
+AGENTS.md
+RTK.md
+Makefile
+
+# Tests (services ship dist/ only)
+**/test
+**/*.test.ts
+**/tsconfig.test.json
+
+# Local environment + logs. .env is injected at run time via compose env_file,
+# never baked into an image.
+.env
+.env.*
+!.env.example
+*.log
+
+# Compose files are not inputs to any build
+docker-compose.yml
+docker-compose.*.yml

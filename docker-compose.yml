@@ -1,87 +1,280 @@
-# EasyShop — docker compose skeleton.
+# =============================================================================
+# EasyShop — Docker Compose stack
 #
-# This file is intentionally a skeleton. Package P6 owns the full service
-# definitions (build contexts, env, health checks, depends_on, restart
-# policies). Do not add real services here outside of that package.
+# Deploy target: a Linux VM with a full-stack Dynatrace OneAgent installed on
+# the HOST. OneAgent auto-detects these containers and instruments nginx and
+# every Node process with no image changes and no compose changes — so there
+# is nothing Dynatrace-specific in this file or in any Dockerfile.
+#
+#   Order of operations on the VM: install OneAgent FIRST, then `make up`.
+#   Processes started before OneAgent are not instrumented.
+#
+# One command brings the whole stack up:
+#     make up            (or: docker compose up -d)
+#
+# NOTE — apps/web does not exist until Wave 4, so the default nginx build
+# (ops/nginx/Dockerfile) cannot succeed yet. Until then use the TEMPORARY
+# override, which swaps in a placeholder page and nothing else:
+#     make up-placeholder
+#     docker compose -f docker-compose.yml -f docker-compose.placeholder.yml up -d --build
+# =============================================================================
+
+name: easyshop
 
 networks:
   easyshop:
     driver: bridge
 
-services: {}
-
 # -----------------------------------------------------------------------------
-# Services to be filled in by P6 (ops: nginx + compose):
+# Shared bits. YAML anchors keep the seven service blocks readable.
 #
-#   nginx               (:8080, edge — SPA + images + /api proxy, RUM injection)
-#   storefront-api       (:3000, Node BFF)
-#   catalog-service       (:3001)
-#   auth-service          (:3002)
-#   cart-service          (:3003)
-#   checkout-service      (:3004)
-#   payment-sim           (:3005)
-#   traffic-generator     (Playwright, run on demand via `make traffic`)
+# init: true is REQUIRED on every Node service. Without a real init as PID 1,
+# SIGTERM is swallowed and the graceful shutdown each service implements never
+# runs — connections get cut mid-request and the demo shows phantom errors.
+# -----------------------------------------------------------------------------
+x-node-service: &node-service
+  init: true
+  restart: unless-stopped
+  networks: [easyshop]
+  # .env is created from .env.example by `make up` if it is missing.
+  # Every service also has hard-coded defaults in code, and the `environment:`
+  # blocks below repeat the ones that matter, so the stack runs regardless.
+  env_file:
+    - .env
+  environment:
+    NODE_ENV: ${NODE_ENV:-production}
+    LOG_LEVEL: ${LOG_LEVEL:-info}
+
+x-health: &health-defaults
+  interval: 10s
+  timeout: 3s
+  retries: 6
+  start_period: 10s
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # nginx — the edge. Serves the SPA + product images, proxies /api/* to the
+  # BFF, and is the surface OneAgent injects the RUM script into.
+  # The ONLY service published to the host.
+  # ---------------------------------------------------------------------------
+  nginx:
+    build:
+      context: .
+      dockerfile: ops/nginx/Dockerfile
+    image: easyshop/nginx:local
+    restart: unless-stopped
+    networks: [easyshop]
+    ports:
+      - "${NGINX_PORT:-8080}:8080"
+    depends_on:
+      storefront-api:
+        condition: service_healthy
+    healthcheck:
+      <<: *health-defaults
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+
+  # ---------------------------------------------------------------------------
+  # storefront-api — the BFF. The only service nginx talks to.
+  # ---------------------------------------------------------------------------
+  storefront-api:
+    <<: *node-service
+    build:
+      context: .
+      dockerfile: apps/storefront-api/Dockerfile
+    image: easyshop/storefront-api:local
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      STOREFRONT_API_PORT: ${STOREFRONT_API_PORT:-3000}
+      CATALOG_SERVICE_URL: ${CATALOG_SERVICE_URL:-http://catalog-service:3001}
+      AUTH_SERVICE_URL: ${AUTH_SERVICE_URL:-http://auth-service:3002}
+      CART_SERVICE_URL: ${CART_SERVICE_URL:-http://cart-service:3003}
+      CHECKOUT_SERVICE_URL: ${CHECKOUT_SERVICE_URL:-http://checkout-service:3004}
+    depends_on:
+      catalog-service:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+      cart-service:
+        condition: service_healthy
+      checkout-service:
+        condition: service_healthy
+    healthcheck:
+      <<: *health-defaults
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+
+  # ---------------------------------------------------------------------------
+  # catalog-service — products, categories, search, merchandising.
+  # ---------------------------------------------------------------------------
+  catalog-service:
+    <<: *node-service
+    build:
+      context: .
+      dockerfile: apps/catalog-service/Dockerfile
+    image: easyshop/catalog-service:local
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      CATALOG_SERVICE_PORT: ${CATALOG_SERVICE_PORT:-3001}
+    healthcheck:
+      <<: *health-defaults
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:3001/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+
+  # ---------------------------------------------------------------------------
+  # auth-service — in-memory demo sessions.
+  # ---------------------------------------------------------------------------
+  auth-service:
+    <<: *node-service
+    build:
+      context: .
+      dockerfile: apps/auth-service/Dockerfile
+    image: easyshop/auth-service:local
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      AUTH_SERVICE_PORT: ${AUTH_SERVICE_PORT:-3002}
+      AUTH_DEMO_PASSWORD: ${AUTH_DEMO_PASSWORD:-easyshop}
+    healthcheck:
+      <<: *health-defaults
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:3002/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+
+  # ---------------------------------------------------------------------------
+  # cart-service — in-memory carts and totals. Deliberately a leaf: it reads
+  # prices from @easyshop/catalog-data in-process and makes no HTTP calls.
+  # ---------------------------------------------------------------------------
+  cart-service:
+    <<: *node-service
+    build:
+      context: .
+      dockerfile: apps/cart-service/Dockerfile
+    image: easyshop/cart-service:local
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      CART_SERVICE_PORT: ${CART_SERVICE_PORT:-3003}
+    healthcheck:
+      <<: *health-defaults
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:3003/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+
+  # ---------------------------------------------------------------------------
+  # checkout-service — validate, submit, order history. Fans out to cart,
+  # catalog and payment-sim.
+  # ---------------------------------------------------------------------------
+  checkout-service:
+    <<: *node-service
+    build:
+      context: .
+      dockerfile: apps/checkout-service/Dockerfile
+    image: easyshop/checkout-service:local
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      CHECKOUT_SERVICE_PORT: ${CHECKOUT_SERVICE_PORT:-3004}
+      CART_SERVICE_URL: ${CART_SERVICE_URL:-http://cart-service:3003}
+      CATALOG_SERVICE_URL: ${CATALOG_SERVICE_URL:-http://catalog-service:3001}
+      PAYMENT_SIM_URL: ${PAYMENT_SIM_URL:-http://payment-sim:3005}
+    depends_on:
+      cart-service:
+        condition: service_healthy
+      catalog-service:
+        condition: service_healthy
+      payment-sim:
+        condition: service_healthy
+    healthcheck:
+      <<: *health-defaults
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:3004/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+
+  # ---------------------------------------------------------------------------
+  # payment-sim — the deliberately slow, occasionally failing leaf.
+  # ---------------------------------------------------------------------------
+  payment-sim:
+    <<: *node-service
+    build:
+      context: .
+      dockerfile: apps/payment-sim/Dockerfile
+    image: easyshop/payment-sim:local
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      PAYMENT_SIM_PORT: ${PAYMENT_SIM_PORT:-3005}
+    healthcheck:
+      <<: *health-defaults
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:3005/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+
+# =============================================================================
+# PLACEHOLDER — Wave 5 (P8) fills this in. `make traffic` already targets it.
 #
-# services:
-#   nginx:
-#     build: ./ops/nginx
-#     ports:
-#       - "${NGINX_PORT:-8080}:8080"
-#     networks: [easyshop]
-#     depends_on:
-#       storefront-api:
-#         condition: service_healthy
-#     restart: unless-stopped
-#
-#   storefront-api:
-#     build: ./apps/storefront-api
-#     env_file: .env
-#     networks: [easyshop]
-#     depends_on:
-#       catalog-service: { condition: service_healthy }
-#       auth-service: { condition: service_healthy }
-#       cart-service: { condition: service_healthy }
-#       checkout-service: { condition: service_healthy }
-#     restart: unless-stopped
-#
-#   catalog-service:
-#     build: ./apps/catalog-service
-#     env_file: .env
-#     networks: [easyshop]
-#     restart: unless-stopped
-#
-#   auth-service:
-#     build: ./apps/auth-service
-#     env_file: .env
-#     networks: [easyshop]
-#     restart: unless-stopped
-#
-#   cart-service:
-#     build: ./apps/cart-service
-#     env_file: .env
-#     networks: [easyshop]
-#     restart: unless-stopped
-#
-#   checkout-service:
-#     build: ./apps/checkout-service
-#     env_file: .env
-#     networks: [easyshop]
-#     depends_on:
-#       cart-service: { condition: service_healthy }
-#       catalog-service: { condition: service_healthy }
-#       payment-sim: { condition: service_healthy }
-#     restart: unless-stopped
-#
-#   payment-sim:
-#     build: ./apps/payment-sim
-#     env_file: .env
-#     networks: [easyshop]
-#     restart: unless-stopped
+# The traffic generator is a Playwright container driving real browser engines
+# against http://nginx:8080 from inside this network. It is behind a compose
+# profile so `docker compose up -d` never starts it implicitly.
 #
 #   traffic-generator:
-#     build: ./apps/traffic-generator
-#     env_file: .env
+#     build:
+#       context: .
+#       dockerfile: apps/traffic-generator/Dockerfile
+#     image: easyshop/traffic-generator:local
+#     init: true
+#     restart: "no"
 #     networks: [easyshop]
+#     env_file:
+#       - .env
+#     environment:
+#       TARGET_URL: ${TARGET_URL:-http://nginx:8080}
+#       CONCURRENT_SESSIONS: ${CONCURRENT_SESSIONS:-4}
+#       SESSIONS_PER_HOUR: ${SESSIONS_PER_HOUR:-120}
+#       HEADLESS: ${HEADLESS:-true}
 #     depends_on:
-#       nginx: { condition: service_started }
+#       nginx:
+#         condition: service_healthy
 #     profiles: ["traffic"]
+#     shm_size: "1gb"        # Chromium needs more than the 64MB default
+# =============================================================================
+
+# =============================================================================
+# DEBUGGING — the backend services intentionally publish NO host ports. They
+# are internal; the browser only ever reaches them through nginx, which is what
+# makes the service-flow diagram in Dynatrace look like a real storefront.
+#
+# To poke a service directly from the host, uncomment the block it needs:
+#
+#   storefront-api:
+#     ports: ["${STOREFRONT_API_PORT:-3000}:3000"]
+#   catalog-service:
+#     ports: ["${CATALOG_SERVICE_PORT:-3001}:3001"]
+#   auth-service:
+#     ports: ["${AUTH_SERVICE_PORT:-3002}:3002"]
+#   cart-service:
+#     ports: ["${CART_SERVICE_PORT:-3003}:3003"]
+#   checkout-service:
+#     ports: ["${CHECKOUT_SERVICE_PORT:-3004}:3004"]
+#   payment-sim:
+#     ports: ["${PAYMENT_SIM_PORT:-3005}:3005"]
+#
+# ...or, without editing this file:
+#   docker compose exec storefront-api node -e "fetch('http://catalog-service:3001/health').then(r=>r.text()).then(console.log)"
+# =============================================================================

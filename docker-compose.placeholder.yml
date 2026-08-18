@@ -1,0 +1,37 @@
+# =============================================================================
+# ###########################################################################
+# # TEMPORARY — DELETE IN WAVE 4                                            #
+# ###########################################################################
+#
+# apps/web (the Vite/React SPA) is built in Wave 4. Until it exists, the real
+# edge image cannot be built, because ops/nginx/Dockerfile's web-build stage
+# needs it.
+#
+# This override swaps ONE thing — the Dockerfile used for the nginx image —
+# so the stack can be built, run and verified today. nginx.conf, the product
+# images, the proxy, the cache rules and every backend service are identical
+# to the real path, so anything verified here holds for the real image.
+#
+#     docker compose -f docker-compose.yml -f docker-compose.placeholder.yml build
+#     docker compose -f docker-compose.yml -f docker-compose.placeholder.yml up -d
+#
+# or, equivalently:
+#
+#     make build-placeholder
+#     make up-placeholder
+#
+# The DEFAULT path (`docker compose up -d` / `make up`) is the real image and
+# stays that way.
+#
+# Wave 4 removal checklist:
+#   rm docker-compose.placeholder.yml
+#   rm ops/nginx/Dockerfile.placeholder
+#   rm -r ops/nginx/placeholder/
+#   drop the *-placeholder targets from the Makefile
+# =============================================================================
+
+services:
+  nginx:
+    build:
+      context: .
+      dockerfile: ops/nginx/Dockerfile.placeholder
