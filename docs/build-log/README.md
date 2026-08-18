@@ -14,13 +14,14 @@ the next wave must do.
 | Wave | Packages | State |
 |---|---|---|
 | 1 | P1 scaffold+shared, P2 catalog-data | **complete** — [wave-1.md](wave-1.md) |
-| 2 | P3 catalog+auth, P4 cart+checkout+payment, P5 BFF | next |
-| 3 | P6 nginx + compose | not started |
+| 2 | P3 catalog+auth, P4 cart+checkout+payment, P5 BFF | **complete** — [wave-2.md](wave-2.md) |
+| 3 | P6 nginx + compose | next |
 | 4 | P7a design system, P7b pages | not started |
 | 5 | P8 traffic generator, P9 Dynatrace tune | not started |
 
 ## Wave summaries
 - [Wave 1 — Scaffold + Catalog data](wave-1.md) — npm workspace, `@easyshop/shared` contract, 50-product catalog.
+- [Wave 2 — Backend services](wave-2.md) — six services, 79 tests, live checkout verified. **Carries a known gap: XHR latency is ~120-200ms vs the 300-750ms target — P9 must retune.**
 
 ## Standing decisions not in the plan file
 - **npm workspaces**, not pnpm (pnpm absent on this machine; one less dep on the VM).
