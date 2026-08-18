@@ -13,14 +13,14 @@ the next wave must do.
 
 | Wave | Packages | State |
 |---|---|---|
-| 1 | P1 scaffold+shared, P2 catalog-data | in progress |
-| 2 | P3 catalog+auth, P4 cart+checkout+payment, P5 BFF | not started |
+| 1 | P1 scaffold+shared, P2 catalog-data | **complete** — [wave-1.md](wave-1.md) |
+| 2 | P3 catalog+auth, P4 cart+checkout+payment, P5 BFF | next |
 | 3 | P6 nginx + compose | not started |
 | 4 | P7a design system, P7b pages | not started |
 | 5 | P8 traffic generator, P9 Dynatrace tune | not started |
 
 ## Wave summaries
-_(none yet)_
+- [Wave 1 — Scaffold + Catalog data](wave-1.md) — npm workspace, `@easyshop/shared` contract, 50-product catalog.
 
 ## Standing decisions not in the plan file
 - **npm workspaces**, not pnpm (pnpm absent on this machine; one less dep on the VM).
