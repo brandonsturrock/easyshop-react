@@ -40,7 +40,7 @@ async function waitForShell(ctx: Ctx): Promise<void> {
 
 /** A hard navigation: address bar, bookmark, reload — a full page load. */
 export async function hardNavigate(ctx: Ctx, path: string): Promise<void> {
-  await ctx.page.goto(`${ctx.cfg.targetUrl}${path}`, { waitUntil: "domcontentloaded" });
+  await ctx.page.goto(`${ctx.cfg.targetUrl}${path}`, { waitUntil: "load" });
   ctx.hardNavs += 1;
   record(ctx, `goto ${path}`);
   await waitForShell(ctx);
