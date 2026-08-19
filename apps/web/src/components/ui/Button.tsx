@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
@@ -49,12 +49,11 @@ export function Button({
   );
 }
 
-export interface ButtonLinkProps {
+export interface ButtonLinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> {
   to: string;
   variant?: Variant;
   size?: Size;
   fullWidth?: boolean;
-  className?: string;
   children: ReactNode;
 }
 
@@ -65,11 +64,13 @@ export function ButtonLink({
   fullWidth = false,
   className = "",
   children,
+  ...rest
 }: ButtonLinkProps) {
   return (
     <Link
       to={to}
       className={`${BASE} ${VARIANTS[variant]} ${SIZES[size]} ${fullWidth ? "w-full" : ""} ${className}`}
+      {...rest}
     >
       {children}
     </Link>

@@ -70,7 +70,16 @@ export function ProductPage() {
   }
 
   return (
-    <div className="page py-8">
+    <div
+      className="page py-8"
+      data-dt-page="product"
+      data-dt-product-slug={productSlug}
+      data-dt-product-id={product?.id}
+      data-dt-product-name={product?.name}
+      data-dt-product-price={product ? (product.price / 100).toFixed(2) : undefined}
+      data-dt-category={category?.slug}
+      data-dt-in-stock={product ? String(product.inStock) : undefined}
+    >
       <Breadcrumbs
         items={[
           { label: "Home", to: "/" },
@@ -136,6 +145,9 @@ export function ProductPage() {
                   loading={adding}
                   disabled={!product.inStock}
                   onClick={() => void onAddToCart(false)}
+                  data-dtname="Product: add to cart"
+                  data-dt-product-slug={product.slug}
+                  data-dt-quantity={quantity}
                 >
                   Add to cart
                 </Button>
@@ -144,18 +156,21 @@ export function ProductPage() {
                   variant="secondary"
                   disabled={!product.inStock || adding}
                   onClick={() => void onAddToCart(true)}
+                  data-dtname="Product: buy now"
+                  data-dt-product-slug={product.slug}
+                  data-dt-quantity={quantity}
                 >
                   Buy now
                 </Button>
               </div>
 
               {addError && (
-                <div className="mt-4">
+                <div className="mt-4" data-dt-error="add-to-cart">
                   <InlineAlert>{addError}</InlineAlert>
                 </div>
               )}
               {added && !addError && (
-                <div className="mt-4">
+                <div className="mt-4" data-dt-event="added-to-cart">
                   <InlineAlert tone="success">
                     Added to your cart. <Link to="/cart" className="underline">View cart</Link>
                   </InlineAlert>
@@ -184,7 +199,7 @@ export function ProductPage() {
       </div>
 
       {data && data.related.length > 0 && (
-        <section className="mt-16">
+        <section className="mt-16" data-dt-region="related-products">
           <SectionHeading title="You might also like" />
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             {data.related.map((related) => (

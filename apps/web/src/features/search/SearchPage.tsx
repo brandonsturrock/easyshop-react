@@ -29,7 +29,7 @@ export function SearchPage() {
 
   if (!query) {
     return (
-      <div className="page py-16">
+      <div className="page py-16" data-dt-page="search" data-dt-search-term="">
         <EmptyState
           title="Search EasyShop"
           message="Type a product, a material or a category in the search box above."
@@ -41,19 +41,27 @@ export function SearchPage() {
   }
 
   return (
-    <div className="page py-8">
+    <div
+      className="page py-8"
+      data-dt-page="search"
+      data-dt-search-term={query}
+      data-dt-sort={sort}
+      data-dt-result-count={data?.total}
+      data-dt-zero-results={data ? String(data.total === 0) : undefined}
+    >
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
             Results for “{query}”
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p id="search-result-count" className="mt-1 text-sm text-slate-500">
             {data ? `${data.total} matching products` : "Searching…"}
           </p>
         </div>
 
         <Select
           aria-label="Sort results"
+          data-dtname="Search: sort"
           value={sort}
           onChange={(e) => {
             const next = new URLSearchParams(searchParams);

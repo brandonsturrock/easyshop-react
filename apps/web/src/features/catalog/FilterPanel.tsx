@@ -33,8 +33,8 @@ export function FilterPanel({
   const dirty = minPrice !== undefined || maxPrice !== undefined || minRating !== undefined;
 
   return (
-    <div className="space-y-8">
-      <fieldset>
+    <div className="space-y-8" data-dt-region="filters">
+      <fieldset data-dt-filter="price">
         <legend className="mb-3 text-sm font-semibold text-slate-900">Price</legend>
         <div className="space-y-2">
           {priceBands.map((band) => (
@@ -54,7 +54,7 @@ export function FilterPanel({
         </div>
       </fieldset>
 
-      <fieldset>
+      <fieldset data-dt-filter="rating">
         <legend className="mb-3 text-sm font-semibold text-slate-900">Rating</legend>
         <div className="space-y-2">
           {ratingBands.map((band) => (
@@ -78,6 +78,7 @@ export function FilterPanel({
           variant="ghost"
           size="sm"
           onClick={() => onChange({ minPrice: undefined, maxPrice: undefined, minRating: undefined })}
+          data-dtname="Filters: clear all"
         >
           Clear all filters
         </Button>
@@ -104,6 +105,8 @@ function Radio({
         name={name}
         checked={checked}
         onChange={onSelect}
+        data-dtname={`Filters: ${name}`}
+        data-dt-filter-value={label}
         className="h-4 w-4 border-slate-300 text-accent-600 focus:ring-accent-500"
       />
       {label}

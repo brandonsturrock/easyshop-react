@@ -23,7 +23,12 @@ export function AccountPage() {
   const recent = (orders.data ?? []).slice(0, 3);
 
   return (
-    <div className="page py-10">
+    <div
+      className="page py-10"
+      data-dt-page="account"
+      data-dt-user-email={user.email}
+      data-dt-order-count={orders.data?.length ?? 0}
+    >
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
@@ -31,7 +36,7 @@ export function AccountPage() {
           </h1>
           <p className="mt-1 text-sm text-slate-500">{user.email}</p>
         </div>
-        <Button variant="secondary" onClick={() => void signOut()}>
+        <Button variant="secondary" onClick={() => void signOut()} data-dtname="Account: sign out">
           Sign out
         </Button>
       </div>
@@ -41,7 +46,11 @@ export function AccountPage() {
           <CardBody>
             <h2 className="text-sm font-medium text-slate-500">Orders</h2>
             <p className="mt-2 text-3xl font-semibold">{orders.data?.length ?? 0}</p>
-            <Link to="/account/orders" className="mt-3 inline-block text-sm text-accent-700 hover:underline">
+            <Link
+              to="/account/orders"
+              className="mt-3 inline-block text-sm text-accent-700 hover:underline"
+              data-dtname="Account: view order history"
+            >
               View order history
             </Link>
           </CardBody>
@@ -74,7 +83,7 @@ export function AccountPage() {
       <section className="mt-10">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">Recent orders</h2>
-          <ButtonLink to="/account/orders" variant="secondary" size="sm">
+          <ButtonLink to="/account/orders" variant="secondary" size="sm" data-dtname="Account: see all orders">
             See all
           </ButtonLink>
         </div>
@@ -89,7 +98,12 @@ export function AccountPage() {
           <ul className="divide-y divide-slate-200 border-y border-slate-200">
             {recent.map((order) => (
               <li key={order.id} className="flex flex-wrap items-center gap-3 py-4">
-                <Link to={`/order/${order.id}`} className="font-mono text-sm font-medium hover:underline">
+                <Link
+                  to={`/order/${order.id}`}
+                  className="font-mono text-sm font-medium hover:underline"
+                  data-dtname="Account: open order"
+                  data-dt-order-id={order.id}
+                >
                   {order.id}
                 </Link>
                 <Badge tone="success">{order.status}</Badge>

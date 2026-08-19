@@ -23,6 +23,8 @@ export function Pagination({
         size="sm"
         disabled={page <= 1}
         onClick={() => onPageChange(page - 1)}
+        data-dtname="Pagination: previous"
+        data-dt-page-number={page - 1}
       >
         Previous
       </Button>
@@ -37,6 +39,8 @@ export function Pagination({
             type="button"
             aria-current={p === page ? "page" : undefined}
             onClick={() => onPageChange(p)}
+            data-dtname="Pagination: page"
+            data-dt-page-number={p}
             className={`h-9 min-w-9 rounded-lg px-3 text-sm ${
               p === page
                 ? "bg-accent-600 font-medium text-white"
@@ -52,6 +56,8 @@ export function Pagination({
         size="sm"
         disabled={page >= pageCount}
         onClick={() => onPageChange(page + 1)}
+        data-dtname="Pagination: next"
+        data-dt-page-number={page + 1}
       >
         Next
       </Button>

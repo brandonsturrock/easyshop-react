@@ -163,7 +163,46 @@ The generator's own shape:
 
 ---
 
-## 5. Troubleshooting
+## 5. DOM hooks for RUM configuration
+
+The SPA carries stable attributes purely for Dynatrace configuration. They are inert — no styling,
+no behaviour depends on them — so configuration built on them does not break when copy or classes
+change.
+
+- **`data-dtname`** — Dynatrace's native user-action naming attribute. Every clickable element that
+  matters has one (`Product: add to cart`, `Cart: checkout`, `Checkout: place order`,
+  `Header: search`, `Pagination: next`, `Filters: price`, …). Set user action naming to prefer it
+  over element text.
+- **`data-dt-page`** — route identity on each page root: `home`, `category`, `product`, `search`,
+  `cart`, `checkout`, `order-confirmation`, `login`, `account`, `order-history`, `not-found`.
+- **`data-dt-conversion="purchase"`** — only on the order confirmation page root. Key the
+  conversion goal on this.
+- **Value attributes**, for session/action properties captured by CSS selector:
+
+| Attribute | Where | Example |
+|---|---|---|
+| `data-dt-product-slug` / `-id` / `-name` / `-price` | product page root, product tiles, add-to-cart | `wireless-headphones` / `ele-001` / `129.00` |
+| `data-dt-category`, `data-dt-category-name` | category page root, tiles, header nav | `books` |
+| `data-dt-sort`, `data-dt-page-number`, `data-dt-result-count` | category + search | `relevance`, `2`, `10` |
+| `data-dt-search-term`, `data-dt-zero-results` | search page root | `wool`, `true` |
+| `data-dt-cart-count`, `data-dt-cart-lines`, `data-dt-cart-total` | header cart link, cart + checkout roots | `1`, `140.29` |
+| `data-dt-checkout-step` | checkout root | `shipping` / `payment` / `review` |
+| `data-dt-order-id`, `data-dt-order-total`, `data-dt-order-lines` | confirmation root, order links | `ES-EDF028`, `140.29` |
+| `data-dt-signed-in`, `data-dt-user-email`, `data-dt-order-count` | header account link, account page | `true` |
+| `data-dt-error`, `data-dt-alert`, `data-dt-state`, `data-dt-error-message` | alerts, error/empty states | `checkout-submit`, `danger`, `error` |
+| `data-dt-region`, `data-dt-filter`, `data-dt-filter-value` | grids, rails, hero, filters | `product-grid`, `price` |
+
+- **Stable ids**, where the *text* is the value to capture: `#cart-item-count`, `#cart-total`,
+  `#search-result-count`, `#category-result-count`, `#order-id`, `#order-total`, `#error-message`,
+  `#site-search`.
+
+Adding a hook to a new component: pass `data-dtname` / `data-dt-*` as a normal prop —
+`Button`, `ButtonLink`, `Card`, `CardBody`, `Input` and `Select` all forward unknown props to the
+underlying element.
+
+---
+
+## 6. Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|

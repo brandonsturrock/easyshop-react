@@ -78,7 +78,15 @@ export function CategoryPage() {
   );
 
   return (
-    <div className="page py-8">
+    <div
+      className="page py-8"
+      data-dt-page="category"
+      data-dt-category={categorySlug}
+      data-dt-category-name={category.data?.name}
+      data-dt-sort={query.sort}
+      data-dt-page-number={query.page}
+      data-dt-result-count={products.data?.total}
+    >
       <Breadcrumbs
         items={[
           { label: "Home", to: "/" },
@@ -109,7 +117,7 @@ export function CategoryPage() {
 
         <section>
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-slate-500">
+            <p id="category-result-count" className="text-sm text-slate-500">
               {products.data ? `${products.data.total} products` : "Loading products…"}
             </p>
 
@@ -119,11 +127,13 @@ export function CategoryPage() {
                 size="sm"
                 className="lg:hidden"
                 onClick={() => setFiltersOpen(true)}
+                data-dtname="Category: open filters"
               >
                 Filters
               </Button>
               <Select
                 aria-label="Sort products"
+                data-dtname="Category: sort"
                 value={query.sort}
                 onChange={(e) => updateParams({ sort: e.target.value })}
                 className="w-52"

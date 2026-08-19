@@ -15,12 +15,15 @@ export function EmptyState({
   icon?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center rounded-xl border border-dashed border-slate-300 px-6 py-16 text-center">
+    <div
+      className="flex flex-col items-center rounded-xl border border-dashed border-slate-300 px-6 py-16 text-center"
+      data-dt-state="empty"
+    >
       {icon && <div className="mb-4 text-slate-400">{icon}</div>}
       <h2 className="text-lg font-semibold">{title}</h2>
       <p className="mt-2 max-w-md text-sm text-slate-500">{message}</p>
       {actionLabel && actionTo && (
-        <ButtonLink to={actionTo} className="mt-6">
+        <ButtonLink to={actionTo} className="mt-6" data-dtname="Empty state: primary action">
           {actionLabel}
         </ButtonLink>
       )}
@@ -46,11 +49,15 @@ export function ErrorState({
     <div
       role="alert"
       className="flex flex-col items-center rounded-xl border border-red-200 bg-red-50 px-6 py-12 text-center"
+      data-dt-state="error"
+      data-dt-error-message={message}
     >
       <h2 className="text-lg font-semibold text-red-900">{title}</h2>
-      <p className="mt-2 max-w-md text-sm text-red-700">{message}</p>
+      <p id="error-message" className="mt-2 max-w-md text-sm text-red-700">
+        {message}
+      </p>
       {onRetry && (
-        <Button variant="secondary" className="mt-6" onClick={onRetry}>
+        <Button variant="secondary" className="mt-6" onClick={onRetry} data-dtname="Error state: try again">
           Try again
         </Button>
       )}
@@ -72,7 +79,7 @@ export function InlineAlert({
   } as const;
 
   return (
-    <div role="alert" className={`rounded-lg border px-4 py-3 text-sm ${tones[tone]}`}>
+    <div role="alert" className={`rounded-lg border px-4 py-3 text-sm ${tones[tone]}`} data-dt-alert={tone}>
       {children}
     </div>
   );

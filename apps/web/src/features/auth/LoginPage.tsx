@@ -39,7 +39,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className="page flex justify-center py-16">
+    <div className="page flex justify-center py-16" data-dt-page="login">
       <div className="w-full max-w-md">
         <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
         <p className="mt-2 text-sm text-slate-500">
@@ -49,10 +49,15 @@ export function LoginPage() {
         <Card className="mt-6">
           <CardBody>
             <form onSubmit={onSubmit} className="space-y-5">
-              {error && <InlineAlert>{error}</InlineAlert>}
+              {error && (
+                <div data-dt-error="login">
+                  <InlineAlert>{error}</InlineAlert>
+                </div>
+              )}
 
               <Input
                 label="Email"
+                data-dtname="Login: email"
                 type="email"
                 autoComplete="email"
                 required
@@ -61,6 +66,7 @@ export function LoginPage() {
               />
               <Input
                 label="Password"
+                data-dtname="Login: password"
                 type="password"
                 autoComplete="current-password"
                 required
@@ -68,7 +74,7 @@ export function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
               />
 
-              <Button type="submit" size="lg" fullWidth loading={busy}>
+              <Button type="submit" size="lg" fullWidth loading={busy} data-dtname="Login: sign in">
                 Sign in
               </Button>
             </form>
@@ -77,7 +83,7 @@ export function LoginPage() {
 
         <p className="mt-6 text-center text-sm text-slate-500">
           Just browsing?{" "}
-          <Link to="/" className="font-medium text-accent-700 hover:underline">
+          <Link to="/" className="font-medium text-accent-700 hover:underline" data-dtname="Login: keep shopping">
             Keep shopping
           </Link>
         </p>

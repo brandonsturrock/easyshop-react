@@ -1,15 +1,21 @@
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 
-export function Card({ className = "", children }: { className?: string; children: ReactNode }) {
+// Extra props (notably the data-dt* hooks Dynatrace configuration targets) are
+// forwarded to the underlying div rather than dropped.
+export function Card({ className = "", children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={`rounded-xl border border-slate-200 bg-white shadow-card ${className}`}>
+    <div className={`rounded-xl border border-slate-200 bg-white shadow-card ${className}`} {...rest}>
       {children}
     </div>
   );
 }
 
-export function CardBody({ className = "", children }: { className?: string; children: ReactNode }) {
-  return <div className={`p-5 ${className}`}>{children}</div>;
+export function CardBody({ className = "", children, ...rest }: HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={`p-5 ${className}`} {...rest}>
+      {children}
+    </div>
+  );
 }
 
 export function SectionHeading({

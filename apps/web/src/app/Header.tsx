@@ -20,6 +20,7 @@ export function Header() {
           type="button"
           className="-ml-2 rounded-md p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
           aria-label="Toggle menu"
+          data-dtname="Header: menu toggle"
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((open) => !open)}
         >
@@ -28,7 +29,11 @@ export function Header() {
           </svg>
         </button>
 
-        <Link to="/" className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+        <Link
+          to="/"
+          className="flex items-center gap-2 text-lg font-semibold tracking-tight"
+          data-dtname="Header: logo"
+        >
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-600 text-sm font-bold text-white">
             ES
           </span>
@@ -40,6 +45,8 @@ export function Header() {
             <NavLink
               key={category.id}
               to={`/c/${category.slug}`}
+              data-dtname="Header: category"
+              data-dt-category={category.slug}
               className={({ isActive }) =>
                 `rounded-md px-3 py-2 text-sm ${
                   isActive ? "bg-slate-100 font-medium text-slate-900" : "text-slate-600 hover:text-slate-900"
@@ -57,6 +64,8 @@ export function Header() {
           <Link
             to={user ? "/account" : "/login"}
             className="hidden rounded-md px-3 py-2 text-sm text-slate-600 hover:text-slate-900 sm:block"
+            data-dtname={user ? "Header: account" : "Header: sign in"}
+            data-dt-signed-in={user ? "true" : "false"}
           >
             {user ? user.firstName : "Sign in"}
           </Link>
@@ -65,6 +74,8 @@ export function Header() {
             to="/cart"
             className="relative rounded-md p-2 text-slate-700 hover:bg-slate-100"
             aria-label={`Cart, ${itemCount} items`}
+            data-dtname="Header: cart"
+            data-dt-cart-count={itemCount}
           >
             <svg viewBox="0 0 20 20" className="h-6 w-6" aria-hidden="true">
               <path
@@ -73,7 +84,10 @@ export function Header() {
               />
             </svg>
             {itemCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-600 px-1 text-[11px] font-semibold text-white">
+              <span
+                id="cart-item-count"
+                className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-600 px-1 text-[11px] font-semibold text-white"
+              >
                 {itemCount}
               </span>
             )}
@@ -89,6 +103,8 @@ export function Header() {
                 key={category.id}
                 to={`/c/${category.slug}`}
                 className="rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                data-dtname="Header: category (mobile menu)"
+                data-dt-category={category.slug}
               >
                 {category.name}
               </Link>
@@ -96,6 +112,7 @@ export function Header() {
             <Link
               to={user ? "/account" : "/login"}
               className="rounded-md px-3 py-2 text-sm font-medium text-accent-700 hover:bg-slate-50"
+              data-dtname={user ? "Header: account (mobile menu)" : "Header: sign in (mobile menu)"}
             >
               {user ? "My account" : "Sign in"}
             </Link>
@@ -126,7 +143,12 @@ function SearchBox() {
   }
 
   return (
-    <form onSubmit={onSubmit} role="search" className="min-w-0 flex-1 sm:max-w-xs">
+    <form
+      onSubmit={onSubmit}
+      role="search"
+      className="min-w-0 flex-1 sm:max-w-xs"
+      data-dtname="Header: search"
+    >
       <label htmlFor="site-search" className="sr-only">
         Search products
       </label>
@@ -143,6 +165,7 @@ function SearchBox() {
         </svg>
         <input
           id="site-search"
+          data-dtname="Header: search input"
           type="search"
           value={term}
           onChange={(e) => setTerm(e.target.value)}
