@@ -29,7 +29,7 @@ export function SearchPage() {
 
   if (!query) {
     return (
-      <div className="page py-16" data-dt-page="search" data-dt-search-term="">
+      <div id="page-search" className="es-page es-page-search page py-16" data-search-term="">
         <EmptyState
           title="Search EasyShop"
           message="Type a product, a material or a category in the search box above."
@@ -42,33 +42,33 @@ export function SearchPage() {
 
   return (
     <div
-      className="page py-8"
-      data-dt-page="search"
-      data-dt-search-term={query}
-      data-dt-sort={sort}
-      data-dt-result-count={data?.total}
-      data-dt-zero-results={data ? String(data.total === 0) : undefined}
+      id="page-search"
+      className="es-page es-page-search page py-8"
+      data-search-term={query}
+      data-sort={sort}
+      data-result-count={data?.total}
+      data-zero-results={data ? String(data.total === 0) : undefined}
     >
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
             Results for “{query}”
           </h1>
-          <p id="search-result-count" className="mt-1 text-sm text-slate-500">
+          <p id="search-result-count" className="es-result-count mt-1 text-sm text-slate-500">
             {data ? `${data.total} matching products` : "Searching…"}
           </p>
         </div>
 
         <Select
+          id="search-sort"
           aria-label="Sort results"
-          data-dtname="Search: sort"
           value={sort}
           onChange={(e) => {
             const next = new URLSearchParams(searchParams);
             next.set("sort", e.target.value);
             setSearchParams(next);
           }}
-          className="w-52"
+          className="es-sort w-52"
         >
           {SORT_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>

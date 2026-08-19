@@ -24,10 +24,10 @@ export function AccountPage() {
 
   return (
     <div
-      className="page py-10"
-      data-dt-page="account"
-      data-dt-user-email={user.email}
-      data-dt-order-count={orders.data?.length ?? 0}
+      id="page-account"
+      className="es-page es-page-account page py-10"
+      data-user-email={user.email}
+      data-order-count={orders.data?.length ?? 0}
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -36,7 +36,7 @@ export function AccountPage() {
           </h1>
           <p className="mt-1 text-sm text-slate-500">{user.email}</p>
         </div>
-        <Button variant="secondary" onClick={() => void signOut()} data-dtname="Account: sign out">
+        <Button id="sign-out" className="es-sign-out" variant="secondary" onClick={() => void signOut()}>
           Sign out
         </Button>
       </div>
@@ -48,8 +48,7 @@ export function AccountPage() {
             <p className="mt-2 text-3xl font-semibold">{orders.data?.length ?? 0}</p>
             <Link
               to="/account/orders"
-              className="mt-3 inline-block text-sm text-accent-700 hover:underline"
-              data-dtname="Account: view order history"
+              className="es-view-order-history mt-3 inline-block text-sm text-accent-700 hover:underline"
             >
               View order history
             </Link>
@@ -83,7 +82,7 @@ export function AccountPage() {
       <section className="mt-10">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">Recent orders</h2>
-          <ButtonLink to="/account/orders" variant="secondary" size="sm" data-dtname="Account: see all orders">
+          <ButtonLink to="/account/orders" variant="secondary" size="sm" className="es-view-order-history">
             See all
           </ButtonLink>
         </div>
@@ -100,9 +99,8 @@ export function AccountPage() {
               <li key={order.id} className="flex flex-wrap items-center gap-3 py-4">
                 <Link
                   to={`/order/${order.id}`}
-                  className="font-mono text-sm font-medium hover:underline"
-                  data-dtname="Account: open order"
-                  data-dt-order-id={order.id}
+                  className="es-order-link font-mono text-sm font-medium hover:underline"
+                  data-order-id={order.id}
                 >
                   {order.id}
                 </Link>

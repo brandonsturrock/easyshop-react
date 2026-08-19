@@ -39,7 +39,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className="page flex justify-center py-16" data-dt-page="login">
+    <div id="page-login" className="es-page es-page-login page flex justify-center py-16">
       <div className="w-full max-w-md">
         <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
         <p className="mt-2 text-sm text-slate-500">
@@ -50,14 +50,15 @@ export function LoginPage() {
           <CardBody>
             <form onSubmit={onSubmit} className="space-y-5">
               {error && (
-                <div data-dt-error="login">
+                <div className="es-error es-error-login" data-error="login">
                   <InlineAlert>{error}</InlineAlert>
                 </div>
               )}
 
               <Input
+                id="login-email"
+                className="es-login-email"
                 label="Email"
-                data-dtname="Login: email"
                 type="email"
                 autoComplete="email"
                 required
@@ -65,8 +66,9 @@ export function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
               />
               <Input
+                id="login-password"
+                className="es-login-password"
                 label="Password"
-                data-dtname="Login: password"
                 type="password"
                 autoComplete="current-password"
                 required
@@ -74,7 +76,7 @@ export function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
               />
 
-              <Button type="submit" size="lg" fullWidth loading={busy} data-dtname="Login: sign in">
+              <Button id="sign-in" className="es-sign-in" type="submit" size="lg" fullWidth loading={busy}>
                 Sign in
               </Button>
             </form>
@@ -83,7 +85,7 @@ export function LoginPage() {
 
         <p className="mt-6 text-center text-sm text-slate-500">
           Just browsing?{" "}
-          <Link to="/" className="font-medium text-accent-700 hover:underline" data-dtname="Login: keep shopping">
+          <Link to="/" className="es-keep-shopping font-medium text-accent-700 hover:underline">
             Keep shopping
           </Link>
         </p>

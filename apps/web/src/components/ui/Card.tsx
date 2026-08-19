@@ -1,7 +1,7 @@
 import type { HTMLAttributes, ReactNode } from "react";
 
-// Extra props (notably the data-dt* hooks Dynatrace configuration targets) are
-// forwarded to the underlying div rather than dropped.
+// Extra props (className hooks, data-* values, ids) are forwarded to the
+// underlying div rather than dropped.
 export function Card({ className = "", children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div className={`rounded-xl border border-slate-200 bg-white shadow-card ${className}`} {...rest}>

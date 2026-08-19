@@ -17,14 +17,14 @@ export function Pagination({
   const pages = pageNumbers(page, pageCount);
 
   return (
-    <nav aria-label="Pagination" className="mt-10 flex items-center justify-center gap-2">
+    <nav aria-label="Pagination" className="es-pagination mt-10 flex items-center justify-center gap-2">
       <Button
         variant="secondary"
         size="sm"
+        className="es-page-prev"
         disabled={page <= 1}
         onClick={() => onPageChange(page - 1)}
-        data-dtname="Pagination: previous"
-        data-dt-page-number={page - 1}
+        data-page-number={page - 1}
       >
         Previous
       </Button>
@@ -39,9 +39,8 @@ export function Pagination({
             type="button"
             aria-current={p === page ? "page" : undefined}
             onClick={() => onPageChange(p)}
-            data-dtname="Pagination: page"
-            data-dt-page-number={p}
-            className={`h-9 min-w-9 rounded-lg px-3 text-sm ${
+            data-page-number={p}
+            className={`es-page-number h-9 min-w-9 rounded-lg px-3 text-sm ${
               p === page
                 ? "bg-accent-600 font-medium text-white"
                 : "border border-slate-300 text-slate-700 hover:bg-slate-50"
@@ -54,10 +53,10 @@ export function Pagination({
       <Button
         variant="secondary"
         size="sm"
+        className="es-page-next"
         disabled={page >= pageCount}
         onClick={() => onPageChange(page + 1)}
-        data-dtname="Pagination: next"
-        data-dt-page-number={page + 1}
+        data-page-number={page + 1}
       >
         Next
       </Button>

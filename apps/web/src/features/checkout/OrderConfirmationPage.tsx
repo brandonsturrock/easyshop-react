@@ -21,22 +21,21 @@ export function OrderConfirmationPage() {
 
   if (error && !loading) {
     return (
-      <div className="page py-16" data-dt-page="order-confirmation" data-dt-order-id={orderId}>
+      <div id="page-order-confirmation" className="es-page es-page-order-confirmation page py-16" data-order-id={orderId}>
         <ErrorState title="Order not found" message={error.message} onRetry={reload} />
       </div>
     );
   }
 
   return (
-    // data-dt-conversion marks the one page that means a completed purchase —
-    // this is the element a Dynatrace conversion goal should key on.
+    // #page-order-confirmation / .es-conversion-purchase mark the one page that
+    // means a completed purchase — key the conversion goal on either.
     <div
-      className="page py-10"
-      data-dt-page="order-confirmation"
-      data-dt-conversion="purchase"
-      data-dt-order-id={orderId}
-      data-dt-order-total={order ? (order.total / 100).toFixed(2) : undefined}
-      data-dt-order-lines={order?.lines.length}
+      id="page-order-confirmation"
+      className="es-page es-page-order-confirmation es-conversion-purchase page py-10"
+      data-order-id={orderId}
+      data-order-total={order ? (order.total / 100).toFixed(2) : undefined}
+      data-order-lines={order?.lines.length}
     >
       <div className="mx-auto max-w-3xl">
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center">
@@ -45,7 +44,7 @@ export function OrderConfirmationPage() {
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">Thanks for your order</h1>
           <p className="mt-2 text-slate-600">
-            Order <span id="order-id" className="font-mono font-medium">{orderId}</span> — a confirmation email is
+            Order <span id="order-id" className="es-order-id font-mono font-medium">{orderId}</span> — a confirmation email is
             on its way (not really; this is a demo).
           </p>
         </div>
@@ -131,7 +130,7 @@ export function OrderConfirmationPage() {
                     </div>
                     <div className="flex justify-between border-t border-slate-200 pt-3 text-base font-semibold">
                       <dt>Total</dt>
-                      <dd id="order-total" data-dt-order-total={(order.total / 100).toFixed(2)}>
+                      <dd id="order-total" className="es-order-total" data-order-total={(order.total / 100).toFixed(2)}>
                         {formatPrice(order.total)}
                       </dd>
                     </div>
@@ -143,14 +142,10 @@ export function OrderConfirmationPage() {
         </Card>
 
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <ButtonLink to="/" data-dtname="Confirmation: keep shopping">
+          <ButtonLink to="/" className="es-keep-shopping">
             Keep shopping
           </ButtonLink>
-          <ButtonLink
-            to="/account/orders"
-            variant="secondary"
-            data-dtname="Confirmation: view order history"
-          >
+          <ButtonLink to="/account/orders" variant="secondary" className="es-view-order-history">
             View order history
           </ButtonLink>
         </div>

@@ -15,13 +15,12 @@ export function QuantityStepper({
 }) {
   return (
     <div
-      className="inline-flex items-center rounded-lg border border-slate-300"
-      data-dt-region="quantity-stepper"
-      data-dt-quantity={value}
+      className="es-quantity-stepper inline-flex items-center rounded-lg border border-slate-300"
+      data-quantity={value}
     >
       <StepButton
         label={`Decrease ${label.toLowerCase()}`}
-        dtname="Quantity: decrease"
+        hookClass="es-quantity-decrease"
         disabled={disabled || value <= min}
         onClick={() => onChange(value - 1)}
       >
@@ -32,7 +31,7 @@ export function QuantityStepper({
       </span>
       <StepButton
         label={`Increase ${label.toLowerCase()}`}
-        dtname="Quantity: increase"
+        hookClass="es-quantity-increase"
         disabled={disabled || value >= max}
         onClick={() => onChange(value + 1)}
       >
@@ -44,13 +43,13 @@ export function QuantityStepper({
 
 function StepButton({
   label,
-  dtname,
+  hookClass,
   disabled,
   onClick,
   children,
 }: {
   label: string;
-  dtname: string;
+  hookClass: string;
   disabled: boolean;
   onClick: () => void;
   children: string;
@@ -59,10 +58,9 @@ function StepButton({
     <button
       type="button"
       aria-label={label}
-      data-dtname={dtname}
       disabled={disabled}
       onClick={onClick}
-      className="h-9 w-9 text-lg leading-none text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+      className={`${hookClass} h-9 w-9 text-lg leading-none text-slate-600 hover:bg-slate-50 disabled:opacity-40`}
     >
       {children}
     </button>

@@ -18,7 +18,11 @@ export function OrdersPage() {
   if (!authLoading && !user) return <Navigate to="/login?next=/account/orders" replace />;
 
   return (
-    <div className="page py-10" data-dt-page="order-history" data-dt-order-count={data?.length}>
+    <div
+      id="page-order-history"
+      className="es-page es-page-order-history page py-10"
+      data-order-count={data?.length}
+    >
       <Breadcrumbs
         items={[
           { label: "Home", to: "/" },
@@ -54,9 +58,8 @@ export function OrdersPage() {
                 <div>
                   <Link
                     to={`/order/${order.id}`}
-                    className="font-mono text-sm font-medium hover:underline"
-                    data-dtname="Order history: open order"
-                    data-dt-order-id={order.id}
+                    className="es-order-link font-mono text-sm font-medium hover:underline"
+                    data-order-id={order.id}
                   >
                     {order.id}
                   </Link>

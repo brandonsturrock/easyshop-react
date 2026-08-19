@@ -50,7 +50,7 @@ export function CartPage() {
 
   if (!cart || cart.lines.length === 0) {
     return (
-      <div className="page py-16" data-dt-page="cart" data-dt-cart-count={0}>
+      <div id="page-cart" className="es-page es-page-cart page py-16" data-cart-count={0}>
         <EmptyState
           title="Your cart is empty"
           message="Nothing here yet. Browse the catalog and add something you like."
@@ -63,16 +63,16 @@ export function CartPage() {
 
   return (
     <div
-      className="page py-8"
-      data-dt-page="cart"
-      data-dt-cart-count={cart.lines.reduce((sum, line) => sum + line.quantity, 0)}
-      data-dt-cart-lines={cart.lines.length}
-      data-dt-cart-total={(cart.total / 100).toFixed(2)}
+      id="page-cart"
+      className="es-page es-page-cart page py-8"
+      data-cart-count={cart.lines.reduce((sum, line) => sum + line.quantity, 0)}
+      data-cart-lines={cart.lines.length}
+      data-cart-total={(cart.total / 100).toFixed(2)}
     >
       <h1 className="text-2xl font-semibold tracking-tight">Your cart</h1>
 
       {error && (
-        <div className="mt-4" data-dt-error="cart">
+        <div className="es-error es-error-cart mt-4" data-error="cart">
           <InlineAlert>{error}</InlineAlert>
         </div>
       )}
@@ -82,10 +82,9 @@ export function CartPage() {
           {cart.lines.map((line) => (
             <li
               key={line.id}
-              className="flex gap-4 py-5"
-              data-dt-region="cart-line"
-              data-dt-product-slug={line.slug}
-              data-dt-quantity={line.quantity}
+              className="es-cart-line flex gap-4 py-5"
+              data-product={line.slug}
+              data-quantity={line.quantity}
             >
               <Link to={`/p/${line.slug}`} className="shrink-0">
                 <img
@@ -122,9 +121,9 @@ export function CartPage() {
                     variant="ghost"
                     size="sm"
                     disabled={busyLine === line.productId}
+                    className="es-remove-line"
                     onClick={() => void mutate(line.productId, () => removeItem(line.productId))}
-                    data-dtname="Cart: remove line"
-                    data-dt-product-slug={line.slug}
+                    data-product={line.slug}
                   >
                     Remove
                   </Button>
@@ -185,8 +184,7 @@ function OrderSummary({
               type="submit"
               variant="secondary"
               loading={busy}
-              className="shrink-0"
-              data-dtname="Cart: apply promo code"
+              className="es-apply-promo shrink-0"
             >
               Apply
             </Button>
@@ -208,13 +206,13 @@ function OrderSummary({
           <Row label="Tax" value={formatPrice(cart.tax)} />
           <div className="flex justify-between border-t border-slate-200 pt-3 text-base font-semibold">
             <dt>Total</dt>
-            <dd id="cart-total" data-dt-cart-total={(cart.total / 100).toFixed(2)}>
+            <dd id="cart-total" className="es-cart-total" data-cart-total={(cart.total / 100).toFixed(2)}>
               {formatPrice(cart.total)}
             </dd>
           </div>
         </dl>
 
-        <ButtonLink to="/checkout" size="lg" fullWidth data-dtname="Cart: checkout">
+        <ButtonLink id="go-to-checkout" to="/checkout" size="lg" fullWidth className="es-checkout-cta">
           Checkout
         </ButtonLink>
         <p className="text-center text-xs text-slate-500">

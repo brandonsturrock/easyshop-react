@@ -16,14 +16,13 @@ export function ProductCard({ product, priority = false }: { product: Product; p
   return (
     <Link
       to={`/p/${product.slug}`}
-      className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card transition-shadow hover:shadow-pop"
-      data-dtname="Product tile"
-      data-dt-product-slug={product.slug}
-      data-dt-product-id={product.id}
-      data-dt-product-name={product.name}
-      data-dt-product-price={(product.price / 100).toFixed(2)}
-      data-dt-category={product.categoryId}
-      data-dt-in-stock={product.inStock ? "true" : "false"}
+      className="es-product-tile group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card transition-shadow hover:shadow-pop"
+      data-product={product.slug}
+      data-product-id={product.id}
+      data-product-name={product.name}
+      data-price={(product.price / 100).toFixed(2)}
+      data-category={product.categoryId}
+      data-in-stock={product.inStock ? "true" : "false"}
     >
       <div className="relative aspect-square overflow-hidden bg-slate-50">
         <img
@@ -60,9 +59,8 @@ export function ProductCard({ product, priority = false }: { product: Product; p
 export function ProductGrid({ products }: { products: Product[] }) {
   return (
     <div
-      className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4"
-      data-dt-region="product-grid"
-      data-dt-result-count={products.length}
+      className="es-product-grid grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4"
+      data-result-count={products.length}
     >
       {products.map((product, index) => (
         <ProductCard key={product.id} product={product} priority={index < 4} />

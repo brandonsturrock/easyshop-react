@@ -20,7 +20,7 @@ export function HomePage() {
   const { data, error, loading, reload } = useAsyncData((signal) => fetchHome(signal), []);
 
   return (
-    <div className="pb-4" data-dt-page="home">
+    <div id="page-home" className="es-page es-page-home pb-4">
       <Hero />
 
       <div className="page mt-14 space-y-16">
@@ -28,7 +28,7 @@ export function HomePage() {
           <ErrorState message={error.message} onRetry={reload} />
         ) : (
           <>
-            <section data-dt-region="rail-featured">
+            <section className="es-rail es-rail-featured">
               <SectionHeading
                 title="Featured this week"
                 subtitle="Hand-picked by the EasyShop buying team."
@@ -36,17 +36,17 @@ export function HomePage() {
               <Rail products={data?.featured} loading={loading} priority />
             </section>
 
-            <section data-dt-region="category-tiles">
+            <section className="es-category-tiles">
               <SectionHeading title="Shop by category" />
               <CategoryTiles categories={data?.categories} loading={loading} />
             </section>
 
-            <section data-dt-region="rail-new-arrivals">
+            <section className="es-rail es-rail-new-arrivals">
               <SectionHeading title="New arrivals" subtitle="Just landed in the warehouse." />
               <Rail products={data?.newArrivals} loading={loading} />
             </section>
 
-            <section data-dt-region="rail-best-sellers">
+            <section className="es-rail es-rail-best-sellers">
               <SectionHeading title="Best sellers" subtitle="What everyone else is buying." />
               <Rail products={data?.bestSellers} loading={loading} />
             </section>
@@ -59,7 +59,7 @@ export function HomePage() {
 
 function Hero() {
   return (
-    <section className="border-b border-slate-200 bg-slate-50" data-dt-region="hero">
+    <section className="es-hero border-b border-slate-200 bg-slate-50">
       <div className="page grid items-center gap-8 py-12 lg:grid-cols-2 lg:py-16">
         <div>
           <p className="text-sm font-semibold uppercase tracking-wide text-accent-600">
@@ -73,14 +73,15 @@ function Hero() {
             do not have to read forty reviews first.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink to="/c/electronics" size="lg" data-dtname="Home: hero CTA (electronics)">
+            <ButtonLink to="/c/electronics" size="lg" className="es-hero-cta" data-category="electronics">
               Shop electronics
             </ButtonLink>
             <ButtonLink
               to="/c/home-kitchen"
               size="lg"
               variant="secondary"
-              data-dtname="Home: hero CTA (home & kitchen)"
+              className="es-hero-cta"
+              data-category="home-kitchen"
             >
               Home &amp; kitchen
             </ButtonLink>
@@ -145,9 +146,8 @@ function CategoryTiles({ categories, loading }: { categories?: Category[]; loadi
         <Link
           key={category.id}
           to={`/c/${category.slug}`}
-          className="group relative overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card"
-          data-dtname="Home: category tile"
-          data-dt-category={category.slug}
+          className="es-category-tile group relative overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card"
+          data-category={category.slug}
         >
           <img
             src={category.heroImage}

@@ -79,13 +79,13 @@ export function CategoryPage() {
 
   return (
     <div
-      className="page py-8"
-      data-dt-page="category"
-      data-dt-category={categorySlug}
-      data-dt-category-name={category.data?.name}
-      data-dt-sort={query.sort}
-      data-dt-page-number={query.page}
-      data-dt-result-count={products.data?.total}
+      id="page-category"
+      className="es-page es-page-category page py-8"
+      data-category={categorySlug}
+      data-category-name={category.data?.name}
+      data-sort={query.sort}
+      data-page-number={query.page}
+      data-result-count={products.data?.total}
     >
       <Breadcrumbs
         items={[
@@ -117,7 +117,7 @@ export function CategoryPage() {
 
         <section>
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <p id="category-result-count" className="text-sm text-slate-500">
+            <p id="category-result-count" className="es-result-count text-sm text-slate-500">
               {products.data ? `${products.data.total} products` : "Loading products…"}
             </p>
 
@@ -125,18 +125,17 @@ export function CategoryPage() {
               <Button
                 variant="secondary"
                 size="sm"
-                className="lg:hidden"
+                className="es-open-filters lg:hidden"
                 onClick={() => setFiltersOpen(true)}
-                data-dtname="Category: open filters"
               >
                 Filters
               </Button>
               <Select
+                id="category-sort"
                 aria-label="Sort products"
-                data-dtname="Category: sort"
                 value={query.sort}
                 onChange={(e) => updateParams({ sort: e.target.value })}
-                className="w-52"
+                className="es-sort w-52"
               >
                 {SORT_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>

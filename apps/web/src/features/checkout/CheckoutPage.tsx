@@ -34,7 +34,7 @@ export function CheckoutPage() {
 
   if (!loading && (!cart || cart.lines.length === 0) && !busy) {
     return (
-      <div className="page py-16" data-dt-page="checkout" data-dt-checkout-step="empty">
+      <div id="page-checkout" className="es-page es-page-checkout page py-16" data-step="empty">
         <EmptyState
           title="Nothing to check out"
           message="Your cart is empty. Add something first and come back."
@@ -90,11 +90,11 @@ export function CheckoutPage() {
 
   return (
     <div
-      className="page py-8"
-      data-dt-page="checkout"
-      data-dt-checkout-step={step}
-      data-dt-cart-lines={cart?.lines.length}
-      data-dt-cart-total={cart ? (cart.total / 100).toFixed(2) : undefined}
+      id="page-checkout"
+      className="es-page es-page-checkout page py-8"
+      data-step={step}
+      data-cart-lines={cart?.lines.length}
+      data-cart-total={cart ? (cart.total / 100).toFixed(2) : undefined}
     >
       <h1 className="text-2xl font-semibold tracking-tight">Checkout</h1>
       <StepIndicator current={step} />
@@ -102,7 +102,7 @@ export function CheckoutPage() {
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px] lg:items-start">
         <div className="space-y-6">
           {submitError && (
-            <div data-dt-error="checkout-submit">
+            <div className="es-error es-error-checkout" data-error="checkout-submit">
               <InlineAlert>{submitError}</InlineAlert>
             </div>
           )}
@@ -138,7 +138,7 @@ export function CheckoutPage() {
           )}
         </div>
 
-        <Card className="lg:sticky lg:top-24" data-dt-region="order-summary">
+        <Card className="es-order-summary lg:sticky lg:top-24">
           <CardBody className="space-y-4">
             <h2 className="text-base font-semibold">Order summary</h2>
             <ul className="space-y-3 text-sm">
@@ -179,8 +179,7 @@ export function CheckoutPage() {
             )}
             <Link
               to="/cart"
-              className="block text-center text-sm text-accent-700 hover:underline"
-              data-dtname="Checkout: edit cart"
+              className="es-edit-cart block text-center text-sm text-accent-700 hover:underline"
             >
               Edit cart
             </Link>
@@ -313,7 +312,7 @@ function ShippingStep({
           </div>
 
           <div className="sm:col-span-2">
-            <Button type="submit" size="lg" data-dtname="Checkout: continue to payment">
+            <Button id="continue-to-payment" className="es-continue-to-payment" type="submit" size="lg">
               Continue to payment
             </Button>
           </div>
@@ -407,16 +406,10 @@ function PaymentStep({
           />
 
           <div className="flex items-center gap-3 sm:col-span-2">
-            <Button type="submit" size="lg" loading={busy} data-dtname="Checkout: review order">
+            <Button id="review-order" className="es-review-order" type="submit" size="lg" loading={busy}>
               Review order
             </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={onBack}
-              disabled={busy}
-              data-dtname="Checkout: back to shipping"
-            >
+            <Button type="button" variant="ghost" className="es-checkout-back" onClick={onBack} disabled={busy}>
               Back
             </Button>
           </div>
@@ -477,10 +470,10 @@ function ReviewStep({
         </div>
 
         <div className="flex items-center gap-3">
-          <Button size="lg" loading={busy} onClick={onPlaceOrder} data-dtname="Checkout: place order">
+          <Button id="place-order" className="es-place-order" size="lg" loading={busy} onClick={onPlaceOrder}>
             Place order
           </Button>
-          <Button variant="ghost" onClick={onBack} disabled={busy} data-dtname="Checkout: back to payment">
+          <Button variant="ghost" className="es-checkout-back" onClick={onBack} disabled={busy}>
             Back
           </Button>
         </div>

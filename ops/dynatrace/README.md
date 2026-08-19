@@ -165,42 +165,58 @@ The generator's own shape:
 
 ## 5. DOM hooks for RUM configuration
 
-The SPA carries stable attributes purely for Dynatrace configuration. They are inert — no styling,
-no behaviour depends on them — so configuration built on them does not break when copy or classes
-change.
+The SPA carries stable **ids and classes** for configuration to target, plus plain `data-*`
+attributes where the value is not on screen. Nothing here is Dynatrace-branded and nothing is
+styled — the `es-` classes have no CSS rules, so they are safe to key on and safe to leave alone.
 
-- **`data-dtname`** — Dynatrace's native user-action naming attribute. Every clickable element that
-  matters has one (`Product: add to cart`, `Cart: checkout`, `Checkout: place order`,
-  `Header: search`, `Pagination: next`, `Filters: price`, …). Set user action naming to prefer it
-  over element text.
-- **`data-dt-page`** — route identity on each page root: `home`, `category`, `product`, `search`,
-  `cart`, `checkout`, `order-confirmation`, `login`, `account`, `order-history`, `not-found`.
-- **`data-dt-conversion="purchase"`** — only on the order confirmation page root. Key the
-  conversion goal on this.
-- **Value attributes**, for session/action properties captured by CSS selector:
+### Page identity
 
-| Attribute | Where | Example |
+Each route root carries an id and a class: `#page-home`, `#page-category`, `#page-product`,
+`#page-search`, `#page-cart`, `#page-checkout`, `#page-order-confirmation`, `#page-login`,
+`#page-account`, `#page-order-history`, `#page-not-found` (and `.es-page-<name>` on the same
+element). `#page-order-confirmation` also carries `.es-conversion-purchase` — that is the element
+to key the purchase conversion goal on.
+
+### Actions (user action naming)
+
+Singular controls have an id; repeated ones only a class.
+
+| Element | id | class |
 |---|---|---|
-| `data-dt-product-slug` / `-id` / `-name` / `-price` | product page root, product tiles, add-to-cart | `wireless-headphones` / `ele-001` / `129.00` |
-| `data-dt-category`, `data-dt-category-name` | category page root, tiles, header nav | `books` |
-| `data-dt-sort`, `data-dt-page-number`, `data-dt-result-count` | category + search | `relevance`, `2`, `10` |
-| `data-dt-search-term`, `data-dt-zero-results` | search page root | `wool`, `true` |
-| `data-dt-cart-count`, `data-dt-cart-lines`, `data-dt-cart-total` | header cart link, cart + checkout roots | `1`, `140.29` |
-| `data-dt-checkout-step` | checkout root | `shipping` / `payment` / `review` |
-| `data-dt-order-id`, `data-dt-order-total`, `data-dt-order-lines` | confirmation root, order links | `ES-EDF028`, `140.29` |
-| `data-dt-signed-in`, `data-dt-user-email`, `data-dt-order-count` | header account link, account page | `true` |
-| `data-dt-error`, `data-dt-alert`, `data-dt-state`, `data-dt-error-message` | alerts, error/empty states | `checkout-submit`, `danger`, `error` |
-| `data-dt-region`, `data-dt-filter`, `data-dt-filter-value` | grids, rails, hero, filters | `product-grid`, `price` |
+| Add to cart / Buy now | `#add-to-cart`, `#buy-now` | `.es-add-to-cart`, `.es-buy-now` |
+| Cart → checkout | `#go-to-checkout` | `.es-checkout-cta` |
+| Checkout steps | `#continue-to-payment`, `#review-order`, `#place-order` | `.es-continue-to-payment`, `.es-review-order`, `.es-place-order`, `.es-checkout-back` |
+| Sign in / sign out | `#sign-in`, `#sign-out` | `.es-sign-in`, `.es-sign-out` |
+| Header | `#site-logo`, `#cart-link`, `#site-search` | `.es-logo`, `.es-cart-link`, `.es-search-form`, `.es-search-input`, `.es-nav-category`, `.es-account-link`, `.es-signin-link`, `.es-menu-toggle` |
+| Product tiles / rails | — | `.es-product-tile`, `.es-product-grid`, `.es-rail`, `.es-category-tile`, `.es-related-products`, `.es-hero-cta` |
+| Cart lines | — | `.es-cart-line`, `.es-remove-line`, `.es-apply-promo`, `.es-quantity-increase`, `.es-quantity-decrease` |
+| Listing controls | `#category-sort`, `#search-sort` | `.es-sort`, `.es-filters`, `.es-filter-price`, `.es-filter-rating`, `.es-filter-option`, `.es-clear-filters`, `.es-pagination`, `.es-page-prev`, `.es-page-next`, `.es-page-number` |
+| Orders | — | `.es-order-link`, `.es-view-order-history`, `.es-keep-shopping` |
+| Errors and empty states | — | `.es-error`, `.es-error-message`, `.es-state-error`, `.es-state-empty`, `.es-alert`, `.es-alert-danger/-success/-info`, `.es-retry` |
 
-- **Stable ids**, where the *text* is the value to capture: `#cart-item-count`, `#cart-total`,
-  `#search-result-count`, `#category-result-count`, `#order-id`, `#order-total`, `#error-message`,
-  `#site-search`.
+### Values
 
-Adding a hook to a new component: pass `data-dtname` / `data-dt-*` as a normal prop —
-`Button`, `ButtonLink`, `Card`, `CardBody`, `Input` and `Select` all forward unknown props to the
-underlying element.
+Where the value is visible, capture the **text of an id**: `#cart-item-count`, `#cart-total`,
+`#order-id`, `#order-total`, `#search-result-count`, `#category-result-count` (and
+`.es-error-message` for the failure text).
 
----
+Where it is not visible, it is a plain `data-*` attribute:
+
+| Attribute | Where |
+|---|---|
+| `data-product`, `data-product-id`, `data-product-name`, `data-price` | product page root, product tiles, add-to-cart, cart lines |
+| `data-category`, `data-category-name` | category root, tiles, header nav |
+| `data-sort`, `data-page-number`, `data-result-count` | category + search roots, pagination |
+| `data-search-term`, `data-zero-results` | search root |
+| `data-cart-count`, `data-cart-lines`, `data-cart-total` | header cart link, cart + checkout roots |
+| `data-step` | checkout root (`shipping` / `payment` / `review`) |
+| `data-order-id`, `data-order-total`, `data-order-lines`, `data-order-count` | confirmation root, order links, account |
+| `data-signed-in`, `data-user-email` | header account link, account root |
+| `data-quantity`, `data-in-stock`, `data-value`, `data-error`, `data-event` | steppers, product, filters, alerts |
+
+Adding a hook to a new component: pass `id`, `className` or a `data-*` prop as normal — `Button`,
+`ButtonLink`, `Card`, `CardBody`, `Input` and `Select` forward unknown props (and merge
+`className`) onto the underlying element.
 
 ## 6. Troubleshooting
 
