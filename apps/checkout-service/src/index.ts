@@ -45,13 +45,13 @@ const PORT = envInt("CHECKOUT_SERVICE_PORT", 3004);
 const SESSION_LRU_MAX = envInt("SESSION_LRU_MAX", 5000);
 
 function cartServiceUrl(): string {
-  return envUrl("CART_SERVICE_URL", "http://cart-service:3003");
+  return envUrl("CART_SERVICE_URL", "http://cart.easyshop.demo:3003");
 }
 function catalogServiceUrl(): string {
-  return envUrl("CATALOG_SERVICE_URL", "http://catalog-service:3001");
+  return envUrl("CATALOG_SERVICE_URL", "http://catalog.easyshop.demo:3001");
 }
 function paymentSimUrl(): string {
-  return envUrl("PAYMENT_SIM_URL", "http://payment-sim:3005");
+  return envUrl("PAYMENT_SIM_URL", "http://payments.easyshop.demo:3005");
 }
 
 function totalsConfig(): TotalsConfig {

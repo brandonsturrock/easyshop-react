@@ -21,12 +21,14 @@ the VM, confirm RUM sessions and distributed traces land, and re-run `make measu
 | 3 | P6 nginx + compose | **complete** — [wave-3.md](wave-3.md) |
 | 4 | P7a design system, P7b pages | **complete** — [wave-4.md](wave-4.md) |
 | 5 | P8 traffic generator, P9 Dynatrace tune | **complete** — [wave-5.md](wave-5.md) |
+| 6 | post-plan: demo domain naming | **complete** — [wave-6.md](wave-6.md) |
 
 ## Wave summaries
 - [Wave 1 — Scaffold + Catalog data](wave-1.md) — npm workspace, `@easyshop/shared` contract, 50-product catalog.
 - [Wave 2 — Backend services](wave-2.md) — six services, 79 tests, live checkout verified. Its XHR-latency gap was closed by the wave-5 retune.
 - [Wave 3 — nginx edge + compose](wave-3.md) — `docker compose up -d` runs the whole stack healthy; RUM/trace preconditions proven.
 - [Wave 4 — SPA](wave-4.md) — `apps/web` (design system + all 11 routes), placeholder edge files deleted, full browser journey verified with zero console errors. Its two perf gaps were closed in wave 5; the LCP one turned out to be a measurement artifact of unthrottled localhost, not a real gap.
+- [Wave 6 — Demo domain naming](wave-6.md) — every service answers to `<name>.easyshop.demo` inside the compose network; the edge also listens on :80 so RUM sees `Host: easyshop.demo`.
 - [Wave 5 — Traffic generator + tuning](wave-5.md) — `apps/traffic-generator` (8 personas, 6 browser profiles, Poisson + diurnal arrivals), `ops/dynatrace/README.md` runbook, latency retuned to a measured **XHR p50 347ms / LCP p50 2.08s**. Found and fixed a real SPA bug: `crypto.randomUUID` is undefined over plain http, which broke every page outside localhost.
 
 ## Standing decisions not in the plan file

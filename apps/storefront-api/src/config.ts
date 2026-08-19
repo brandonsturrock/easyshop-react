@@ -1,9 +1,10 @@
 /**
  * Environment-derived configuration for storefront-api.
  *
- * Downstream base URLs default to the container DNS names from
- * `.env.example`; tests override them by constructing an AppConfig
- * directly (see test/helpers.ts) rather than mutating process.env.
+ * Downstream base URLs default to the compose network aliases from
+ * `.env.example` (<name>.easyshop.demo — not real hostnames, `.demo` is not a
+ * delegated TLD); tests override them by constructing an AppConfig directly
+ * (see test/helpers.ts) rather than mutating process.env.
  */
 export interface AppConfig {
   port: number;
@@ -21,9 +22,9 @@ function readUrl(name: string, fallback: string): string {
 export function loadConfig(): AppConfig {
   return {
     port: Number(process.env.STOREFRONT_API_PORT) || 3000,
-    catalogServiceUrl: readUrl("CATALOG_SERVICE_URL", "http://catalog-service:3001"),
-    authServiceUrl: readUrl("AUTH_SERVICE_URL", "http://auth-service:3002"),
-    cartServiceUrl: readUrl("CART_SERVICE_URL", "http://cart-service:3003"),
-    checkoutServiceUrl: readUrl("CHECKOUT_SERVICE_URL", "http://checkout-service:3004"),
+    catalogServiceUrl: readUrl("CATALOG_SERVICE_URL", "http://catalog.easyshop.demo:3001"),
+    authServiceUrl: readUrl("AUTH_SERVICE_URL", "http://auth.easyshop.demo:3002"),
+    cartServiceUrl: readUrl("CART_SERVICE_URL", "http://cart.easyshop.demo:3003"),
+    checkoutServiceUrl: readUrl("CHECKOUT_SERVICE_URL", "http://checkout.easyshop.demo:3004"),
   };
 }

@@ -52,8 +52,8 @@ Node and nginx modules do not attach to musl/alpine builds, and the failure is s
 ### 2.2 RUM is actually injected
 
 ```bash
-curl -s http://<vm>:8080/ | grep -c 'ruxitagentjs'      # expect >= 1
-curl -sI http://<vm>:8080/ | grep -i cache-control       # expect: no-store
+curl -s -H 'Host: easyshop.demo' http://<vm>/ | grep -c 'ruxitagentjs'   # expect >= 1
+curl -sI -H 'Host: easyshop.demo' http://<vm>/ | grep -i cache-control    # expect: no-store
 ```
 
 - The agent injects into HTML **it serves**, so `index.html` is served `no-store`
@@ -61,6 +61,10 @@ curl -sI http://<vm>:8080/ | grep -i cache-control       # expect: no-store
   RUM.
 - In the tenant: **Web applications → EasyShop → Application settings → Injection**. Auto-injection
   must be enabled for this application.
+- Every browser request carries `Host: easyshop.demo` (the generator navigates to
+  `http://easyshop.demo`, a compose network alias on nginx), so create the application detection
+  rule on **domain contains `easyshop.demo`** rather than on an IP or a port. `.demo` is not a
+  delegated TLD — none of these names can reach a real site.
 
 ### 2.3 Sessions are not being dropped as bots
 
@@ -84,13 +88,17 @@ confirm nothing matches the generator's UAs.
 **Distributed traces**, filter on `/api/checkout/submit`. One trace must contain:
 
 ```
-browser (RUM action)
+browser (RUM action)          easyshop.demo
   └─ nginx
-      └─ storefront-api
-          ├─ cart-service
-          ├─ catalog-service
-          └─ payment-sim
+      └─ storefront-api         api.easyshop.demo:3000
+          ├─ cart-service       cart.easyshop.demo:3003
+          ├─ catalog-service    catalog.easyshop.demo:3001
+          └─ payment-sim        payments.easyshop.demo:3005
 ```
+
+Outgoing calls are named after those aliases, which is what makes the service flow read like an
+estate. They come from `*_SERVICE_URL` / `PAYMENT_SIM_URL` in `.env` and the matching in-code
+defaults; change both together or the two disagree.
 
 Header propagation is what makes this work, and it is easy to break:
 
@@ -104,7 +112,7 @@ Quick local sanity check that the proxy passes trace context through at all:
 
 ```bash
 curl -s -o /dev/null -H 'traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01' \
-  http://<vm>:8080/api/home
+  -H 'Host: easyshop.demo' http://<vm>/api/home
 ```
 
 ---
@@ -166,3 +174,5 @@ The generator's own shape:
 | Every LCP is ~200ms | Images served with a long cache | `/images/` must stay `max-age=300` — repeat visitors have to re-download |
 | Generator logs `arrival skipped, at capacity` | Sessions last longer than the arrival gap | Raise `CONCURRENT_SESSIONS` or lower `SESSIONS_PER_HOUR` |
 | Chromium crashes in the container | `/dev/shm` too small | `shm_size: "1gb"` is already set on the service — do not remove it |
+| `easyshop.demo` does not resolve from the VM's own browser | Aliases are docker-internal | Add `127.0.0.1 easyshop.demo` to the VM's `/etc/hosts`; the generator does not need it |
+| nginx will not start, port 80 in use | Something else owns :80 | Set `NGINX_HTTP_PORT` in `.env`; nothing inside the stack depends on the published port |

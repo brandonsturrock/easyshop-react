@@ -13,15 +13,21 @@ every process with zero manual configuration.
 
 ```
                       browser (real, from traffic-generator)
-                          |
-                     nginx  :8080          <- serves SPA + product images, RUM auto-injection
+                          |  http://easyshop.demo
+                     nginx  :80/:8080        <- serves SPA + product images, RUM auto-injection
                           |  /api/*
-                   storefront-api  :3000   <- Node BFF, aggregates, traced tier
-                    |     |     |     |
-         catalog :3001  auth :3002  cart :3003  checkout :3004
+                 api.easyshop.demo  :3000    <- storefront-api, the Node BFF
+                    |          |          |            |
+     catalog.easyshop.demo  auth…  cart…  checkout.easyshop.demo
+             :3001         :3002  :3003            :3004
                                                      |
-                                              payment-sim :3005   <- slow + occasionally fails
+                                        payments.easyshop.demo :3005   <- slow + occasionally fails
 ```
+
+Every hostname above is a **docker-compose network alias**, not a real host. `.demo` is not a
+delegated TLD, so nothing in this stack can resolve to — or be mistaken for — a live site. The
+names exist so Dynatrace shows a domain-shaped estate (`easyshop.demo` calling
+`catalog.easyshop.demo`) instead of a pile of container names.
 
 Every hop is plain HTTP/JSON so OneAgent stitches the distributed trace automatically. State is
 in-memory only — no database. See the full build plan for details on each service.
@@ -94,7 +100,17 @@ make down    # stop the stack
 make clean   # stop, remove volumes, clean build artifacts
 ```
 
-Once the stack is up, the storefront is served at `http://localhost:8080`.
+Once the stack is up, the storefront is at `http://localhost:8080` — and at
+**`http://easyshop.demo`** once you add one line to your hosts file:
+
+```bash
+echo '127.0.0.1 easyshop.demo www.easyshop.demo' | sudo tee -a /etc/hosts
+```
+
+The traffic generator always uses `http://easyshop.demo` (resolved by docker DNS inside the
+compose network), so RUM sessions carry that domain whether or not the host can resolve it. If
+port 80 is already taken on the host, set `NGINX_HTTP_PORT` in `.env` to something else — nothing
+inside the stack depends on the published port.
 
 For Dynatrace OneAgent installation and RUM configuration, see `ops/dynatrace/README.md`.
 

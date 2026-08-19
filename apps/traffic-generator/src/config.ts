@@ -127,7 +127,7 @@ function personaWeights(): Record<PersonaId, number> {
 
 export function loadConfig(): Config {
   return {
-    targetUrl: str("TARGET_URL", "http://nginx:8080").replace(/\/+$/, ""),
+    targetUrl: str("TARGET_URL", "http://easyshop.demo").replace(/\/+$/, ""),
     concurrentSessions: Math.max(1, Math.trunc(num("CONCURRENT_SESSIONS", 4))),
     sessionsPerHour: Math.max(1, num("SESSIONS_PER_HOUR", 120)),
     personaWeights: personaWeights(),

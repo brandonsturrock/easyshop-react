@@ -61,8 +61,17 @@ services:
       dockerfile: ops/nginx/Dockerfile
     image: easyshop/nginx:local
     restart: unless-stopped
-    networks: [easyshop]
+    # The edge answers to the demo domain inside the network, so every browser
+    # request carries `Host: easyshop.demo` and Dynatrace names the application
+    # after a domain instead of a container. `.demo` is not a real TLD — nothing
+    # here can ever reach or be mistaken for a live site.
+    networks:
+      easyshop:
+        aliases:
+          - easyshop.demo
+          - www.easyshop.demo
     ports:
+      - "${NGINX_HTTP_PORT:-80}:80"
       - "${NGINX_PORT:-8080}:8080"
     depends_on:
       storefront-api:
@@ -76,6 +85,9 @@ services:
   # ---------------------------------------------------------------------------
   storefront-api:
     <<: *node-service
+    networks:
+      easyshop:
+        aliases: [api.easyshop.demo]
     build:
       context: .
       dockerfile: apps/storefront-api/Dockerfile
@@ -110,6 +122,9 @@ services:
   # ---------------------------------------------------------------------------
   catalog-service:
     <<: *node-service
+    networks:
+      easyshop:
+        aliases: [catalog.easyshop.demo]
     build:
       context: .
       dockerfile: apps/catalog-service/Dockerfile
@@ -131,6 +146,9 @@ services:
   # ---------------------------------------------------------------------------
   auth-service:
     <<: *node-service
+    networks:
+      easyshop:
+        aliases: [auth.easyshop.demo]
     build:
       context: .
       dockerfile: apps/auth-service/Dockerfile
@@ -154,6 +172,9 @@ services:
   # ---------------------------------------------------------------------------
   cart-service:
     <<: *node-service
+    networks:
+      easyshop:
+        aliases: [cart.easyshop.demo]
     build:
       context: .
       dockerfile: apps/cart-service/Dockerfile
@@ -176,6 +197,9 @@ services:
   # ---------------------------------------------------------------------------
   checkout-service:
     <<: *node-service
+    networks:
+      easyshop:
+        aliases: [checkout.easyshop.demo]
     build:
       context: .
       dockerfile: apps/checkout-service/Dockerfile
@@ -207,6 +231,9 @@ services:
   # ---------------------------------------------------------------------------
   payment-sim:
     <<: *node-service
+    networks:
+      easyshop:
+        aliases: [payments.easyshop.demo]
     build:
       context: .
       dockerfile: apps/payment-sim/Dockerfile
@@ -225,7 +252,7 @@ services:
 
   # ---------------------------------------------------------------------------
   # traffic-generator — Playwright driving real Chromium/Firefox/WebKit sessions
-  # against http://nginx:8080 from inside this network.
+  # against http://easyshop.demo from inside this network.
   #
   # Behind a compose profile, so `docker compose up -d` never starts it
   # implicitly. Run it with `make traffic` (foreground, Ctrl-C to stop) or
@@ -247,7 +274,7 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       LOG_LEVEL: ${LOG_LEVEL:-info}
-      TARGET_URL: ${TARGET_URL:-http://nginx:8080}
+      TARGET_URL: ${TARGET_URL:-http://easyshop.demo}
       CONCURRENT_SESSIONS: ${CONCURRENT_SESSIONS:-4}
       SESSIONS_PER_HOUR: ${SESSIONS_PER_HOUR:-120}
       HEADLESS: ${HEADLESS:-true}
