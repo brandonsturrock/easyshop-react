@@ -79,6 +79,8 @@ export interface Config {
   think: ThinkTimeConfig;
   diurnal: DiurnalConfig;
   network: NetworkProfileConfig;
+  /** Milliseconds to wait before closing a browser context, giving the DT agent time to flush queued beacons. */
+  beaconDrainMs: number;
 }
 
 function num(name: string, fallback: number): number {
@@ -161,6 +163,7 @@ export function loadConfig(): Config {
       latencyMinMs: num("NET_LATENCY_MIN_MS", 8),
       latencyMaxMs: num("NET_LATENCY_MAX_MS", 180),
     },
+    beaconDrainMs: Math.max(0, Math.trunc(num("TRAFFIC_BEACON_DRAIN_MS", 800))),
   };
 }
 

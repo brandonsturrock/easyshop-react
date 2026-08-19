@@ -6,7 +6,7 @@
  * session.
  */
 
-import type { Browser, BrowserContext, BrowserContextOptions } from "playwright";
+import type { Browser, BrowserContext, BrowserContextOptions, Page } from "playwright";
 import type { Config, PersonaId } from "./config.js";
 import { pickWeighted, pickWeightedKey, sleep } from "./human.js";
 import { PERSONA_FLOWS, type SessionOutcome } from "./personas.js";
@@ -80,6 +80,7 @@ export async function runSession(
   const userAgent = resolveUserAgent(profile, browser.version());
 
   let context: BrowserContext | undefined;
+  let page: Page | undefined;
   let outcome: SessionOutcome = "failed";
   let error: string | undefined;
   let steps: string[] = [];
@@ -91,7 +92,7 @@ export async function runSession(
     context.setDefaultTimeout(cfg.actionTimeoutMs);
     context.setDefaultNavigationTimeout(Math.max(cfg.actionTimeoutMs, 45_000));
 
-    const page = await context.newPage();
+    page = await context.newPage();
     await applyThrottle(profile.engine, context, page, network);
 
     const ctx = createCtx(page, cfg);
@@ -116,6 +117,11 @@ export async function runSession(
     outcome = "failed";
     error = err instanceof Error ? err.message : String(err);
   } finally {
+    // Closing the context drops any beacons the DT agent still has queued on
+    // the page. Pause first so it can flush them.
+    if (page) {
+      await page.waitForTimeout(cfg.beaconDrainMs).catch(() => undefined);
+    }
     if (context) {
       await context.close().catch(() => undefined);
     }
