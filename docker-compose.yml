@@ -42,11 +42,30 @@ x-node-service: &node-service
     NODE_ENV: ${NODE_ENV:-production}
     LOG_LEVEL: ${LOG_LEVEL:-info}
 
+# -----------------------------------------------------------------------------
+# Health defaults.
+#
+# `timeout` has to clear OneAgent, not just the endpoint. Every Node probe below
+# spawns a FRESH `node` process, and OneAgent's Node.js agent injects into each
+# one — its own logs show ~1.9-2.9s of init per short-lived process, before a
+# line of probe code runs. Measured end-to-end the probe takes 2.3-4.6s while
+# /health itself answers in single-digit ms.
+#
+# At the old 3s, ~13 of every 15 probes were killed mid-flight: exit=-1
+# "Health check exceeded timeout", never exit=1. The endpoint was always fine —
+# all six Node services flapped, and whichever one lost `retries` coin flips in
+# a row showed up as unhealthy. nginx never flapped because its probe is curl
+# (~36ms), which is the control case.
+#
+# So: 10s is headroom over the ~4.6s worst case, NOT a real liveness budget.
+# If a service is genuinely wedged it still fails 6 straight probes and flips.
+# `start_period` covers app boot plus that same agent init on a cold container.
+# -----------------------------------------------------------------------------
 x-health: &health-defaults
   interval: 10s
-  timeout: 3s
+  timeout: 10s
   retries: 6
-  start_period: 10s
+  start_period: 30s
 
 services:
 
