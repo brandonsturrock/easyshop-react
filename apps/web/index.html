@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="EasyShop — everyday goods, delivered fast." />
+    <title>EasyShop</title>
+    <!--
+      No font <link rel="preload"> on purpose: the @font-face in index.css is
+      discovered during CSS parse, which is the natural render step described in
+      BUILD-PLAN §5.3. Nothing Dynatrace-specific belongs in this file either —
+      OneAgent injects the RUM tag into the nginx response.
+    -->
+  </head>
+  <body class="bg-white text-slate-900">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -12,11 +12,8 @@
 # One command brings the whole stack up:
 #     make up            (or: docker compose up -d)
 #
-# NOTE — apps/web does not exist until Wave 4, so the default nginx build
-# (ops/nginx/Dockerfile) cannot succeed yet. Until then use the TEMPORARY
-# override, which swaps in a placeholder page and nothing else:
-#     make up-placeholder
-#     docker compose -f docker-compose.yml -f docker-compose.placeholder.yml up -d --build
+# The nginx image builds the SPA (apps/web) in its first stage and serves the
+# bundle plus the 50 product PNGs — see ops/nginx/Dockerfile.
 # =============================================================================
 
 name: easyshop

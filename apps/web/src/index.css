@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Self-hosted Inter, referenced from CSS and never preloaded — BUILD-PLAN §5.3
+ * point 3. font-display: swap keeps text visible while the file downloads.
+ */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-latin-var.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-white font-sans text-slate-900 antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent-500 ring-offset-2;
+  }
+}
+
+@layer components {
+  /* 12-column page grid, one shared max width and gutter for every page. */
+  .page {
+    @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8;
+  }
+
+  .shimmer {
+    background-image: linear-gradient(
+      90deg,
+      theme("colors.slate.200") 0px,
+      theme("colors.slate.100") 200px,
+      theme("colors.slate.200") 400px
+    );
+    background-size: 800px 100%;
+    @apply animate-shimmer;
+  }
+}

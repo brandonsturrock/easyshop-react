@@ -1,21 +1,17 @@
 # syntax=docker/dockerfile:1
 #
-# EasyShop edge image — the real one. This is what the project uses from
-# Wave 4 onward, once apps/web exists.
+# EasyShop edge image: builds the SPA, then serves it (plus the product PNGs)
+# from nginx.
 #
 # Build context is the REPO ROOT:
 #     docker build -f ops/nginx/Dockerfile .
 # (docker-compose.yml already sets context: . / dockerfile: ops/nginx/Dockerfile)
-#
-# Until apps/web is built, use ops/nginx/Dockerfile.placeholder instead — see
-# docker-compose.placeholder.yml. That override is TEMPORARY and gets deleted
-# in Wave 4.
 
 # ---------------------------------------------------------------------------
 # Stage 1 — build the SPA
 #
-# REQUIRES apps/web (Wave 4, package @easyshop/web) with a `build` script that
-# emits apps/web/dist. This stage fails loudly below if that is missing.
+# Builds @easyshop/web (apps/web) into apps/web/dist. The guards below fail the
+# build loudly rather than shipping an empty document root.
 # node:22-bookworm-slim, not alpine — same glibc rule as the services.
 # ---------------------------------------------------------------------------
 FROM node:22-bookworm-slim AS web-build
@@ -26,12 +22,7 @@ WORKDIR /app
 COPY . .
 
 RUN test -f apps/web/package.json || { \
-      echo ""; \
-      echo "ERROR: apps/web/package.json not found."; \
-      echo "  The SPA (@easyshop/web) is built in Wave 4 and does not exist yet."; \
-      echo "  To build the stack today use the placeholder edge image:"; \
-      echo "    docker compose -f docker-compose.yml -f docker-compose.placeholder.yml build"; \
-      echo ""; \
+      echo "ERROR: apps/web/package.json not found — the SPA workspace is missing." >&2; \
       exit 1; \
     }
 
