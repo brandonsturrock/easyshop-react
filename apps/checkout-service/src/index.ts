@@ -120,7 +120,7 @@ export function createApp() {
   app.post(
     "/validate",
     latencyMiddleware(
-      latencyFromEnv("LAT_CHECKOUT_VALIDATE", { mean: 180, stdDev: 60, min: 80, max: 450 }),
+      latencyFromEnv("LAT_CHECKOUT_VALIDATE", { mean: 380, stdDev: 100, min: 180, max: 700 }),
     ),
     (req: Request, res: Response) => {
       const body = req.body as Partial<CheckoutValidateRequest>;

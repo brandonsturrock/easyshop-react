@@ -1,0 +1,168 @@
+# Dynatrace runbook — EasyShop
+
+Everything the demo needs from Dynatrace, in the order it has to happen. There is **no Dynatrace
+code in this repository**: no SDK, no OpenTelemetry, no agent library. A full-stack OneAgent on the
+host instruments nginx and every Node process, and injects the RUM script at the edge. The only
+Dynatrace-aware line in the application is the guarded `window.dtrum.identifyUser()` call in
+`apps/web/src/lib/rum.ts`.
+
+---
+
+## 1. Order of operations on the VM
+
+```bash
+# 1. Install OneAgent FIRST — full-stack, on the HOST (not in a container).
+#    Processes that were already running when the agent lands are NOT instrumented.
+/bin/sh Dynatrace-OneAgent-Linux-x86-*.sh \
+  --set-app-log-content-access=true \
+  --set-infra-only=false
+
+# 2. Confirm the agent is up before starting anything.
+systemctl status oneagent
+sudo /opt/dynatrace/oneagent/agent/tools/oneagentctl --get-host-id
+
+# 3. Then, and only then, bring up the stack.
+cd easyshop
+make up
+make ps          # every container healthy
+
+# 4. Start the shoppers.
+make traffic-up  # background; `make traffic-logs` to watch, `make traffic-stop` to stop
+```
+
+If the stack was already running when OneAgent was installed: `docker compose restart`. Nothing
+else recovers the missing instrumentation.
+
+---
+
+## 2. Verify the four things that can silently fail
+
+Work down this list before believing anything in the tenant. Each of these produces *no error* —
+just missing data.
+
+### 2.1 Processes are instrumented
+
+**Dynatrace → Hosts →** the VM **→ Processes**. Expect eight process groups: `nginx` and seven
+`node` groups (six services + whatever the traffic generator's browsers register as).
+
+If Node processes are missing: the images must be glibc. Every service image is
+`node:22-bookworm-slim` and the edge is `nginx:1.27` (Debian) for exactly this reason — OneAgent's
+Node and nginx modules do not attach to musl/alpine builds, and the failure is silent.
+
+### 2.2 RUM is actually injected
+
+```bash
+curl -s http://<vm>:8080/ | grep -c 'ruxitagentjs'      # expect >= 1
+curl -sI http://<vm>:8080/ | grep -i cache-control       # expect: no-store
+```
+
+- The agent injects into HTML **it serves**, so `index.html` is served `no-store`
+  (`ops/nginx/nginx.conf`). A cached index.html means a page with no agent in it and silently zero
+  RUM.
+- In the tenant: **Web applications → EasyShop → Application settings → Injection**. Auto-injection
+  must be enabled for this application.
+
+### 2.3 Sessions are not being dropped as bots
+
+This is the failure mode that wastes a whole afternoon. Playwright's stock Chromium user agent
+contains `HeadlessChrome`, and Dynatrace RUM filters known bot user agents — the sessions vanish
+with no error anywhere.
+
+Every browser context sets an explicit, real-world UA from
+`apps/traffic-generator/src/profiles.ts`, and the version numbers are filled in from the browser
+Playwright actually launched, so they stay current across upgrades. The generator also logs a
+warning if a `Headless` UA ever leaks into a session.
+
+Verify: **User sessions**, filter last 30 minutes, group by browser. Expect the mix Chrome ~46%
+(desktop + Edge), Chrome mobile ~25%, Safari ~24% (desktop + iPhone), Firefox ~5%.
+
+If sessions still do not appear, check **Settings → Web and mobile monitoring → Bot detection** and
+confirm nothing matches the generator's UAs.
+
+### 2.4 Traces stitch end to end
+
+**Distributed traces**, filter on `/api/checkout/submit`. One trace must contain:
+
+```
+browser (RUM action)
+  └─ nginx
+      └─ storefront-api
+          ├─ cart-service
+          ├─ catalog-service
+          └─ payment-sim
+```
+
+Header propagation is what makes this work, and it is easy to break:
+
+- `underscores_in_headers on` and no `proxy_set_header` that clears `traceparent`, `tracestate`,
+  `x-dynatrace*` or `x-easyshop-session` (`ops/nginx/nginx.conf`).
+- Every service-to-service call goes through `packages/shared/src/http.ts`, which copies those
+  headers onto the outbound request. A route handler that calls `fetch` directly would break the
+  trace — that is why nothing does.
+
+Quick local sanity check that the proxy passes trace context through at all:
+
+```bash
+curl -s -o /dev/null -H 'traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01' \
+  http://<vm>:8080/api/home
+```
+
+---
+
+## 3. What the demo shows, and where
+
+| Story | Where in Dynatrace | Produced by |
+|---|---|---|
+| Real user sessions, browser + geo mix | User sessions | traffic-generator profiles/geo tables |
+| Core Web Vitals, LCP by page | Web application → Performance | Full-size PNGs + fetched above-the-fold data |
+| Service flow across five tiers | Services → storefront-api → Service flow | BFF fan-out |
+| Sequential slow chain | Distributed traces → `/api/checkout/submit` | cart → catalog → payment-sim |
+| Parallel fan-out | Distributed traces → `/api/home` | three catalog calls in parallel |
+| Failure analysis, 402/500 | Services → payment-sim → Failures | `PAYMENT_DECLINE_RATE`, `PAYMENT_ERROR_RATE` |
+| 4xx from real user error | Services → auth-service | `TRAFFIC_WRONG_PASSWORD_RATE` (~8% of logins) |
+| Slow tail / response-time hotspot | payment-sim response time distribution | `PAYMENT_SLOW_RATE` |
+| User identification | User sessions → filter by user | `dtrum.identifyUser(email)` after login |
+| Daily traffic curve | Any timeseries over 24h | `TRAFFIC_DIURNAL*` (peak 14:00, trough 02:00) |
+
+---
+
+## 4. Tuning knobs
+
+All latency and failure knobs are environment variables in `.env` (documented in `.env.example`);
+the same values are the in-code defaults, so the two never disagree. Changing them needs a
+`docker compose up -d` of the affected service, not a rebuild.
+
+Measure after every change — do not guess:
+
+```bash
+make measure     # 12 throttled page loads, prints LCP and XHR percentiles per route
+```
+
+The measured baseline this repo is tuned to is in the root `README.md`. Targets: median LCP
+2–4s, XHR 300–750ms.
+
+The generator's own shape:
+
+| Variable | Default | Effect |
+|---|---|---|
+| `SESSIONS_PER_HOUR` | 120 | Poisson arrival rate, before the diurnal multiplier |
+| `CONCURRENT_SESSIONS` | 4 | Hard cap on parallel browsers; arrivals over the cap are dropped and logged |
+| `PERSONA_WEIGHTS_JSON` | plan §9 mix | Shifts conversion vs bounce vs abandonment |
+| `TRAFFIC_HARD_NAV_RATE` | 0.25 | Share of in-session transitions that are full page loads (LCP samples) |
+| `NET_DOWNLINK_*`, `NET_LATENCY_*` | 12 Mbps / 45 ms | Per-session throttling, sampled once per session |
+| `MAX_SESSIONS` | 0 | 0 = run forever; N = exit after N sessions (smoke tests) |
+| `DRY_RUN` | false | Picks personas/profiles and logs them without launching a browser |
+
+---
+
+## 5. Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| No RUM data at all | `index.html` cached, or injection disabled | Confirm `Cache-Control: no-store` on `/`; enable auto-injection |
+| RUM script present, no sessions | Bot filtering ate the traffic | Check UAs in `profiles.ts`; look for the generator's `headless user agent leaked` warning |
+| No Node services in Dynatrace | Containers started before OneAgent, or musl base image | `docker compose restart`; keep the `bookworm-slim`/Debian bases |
+| Traces stop at nginx | A header rewrite dropped trace context | Re-check `ops/nginx/nginx.conf`; no service may call another without `packages/shared/src/http.ts` |
+| Every LCP is ~200ms | Images served with a long cache | `/images/` must stay `max-age=300` — repeat visitors have to re-download |
+| Generator logs `arrival skipped, at capacity` | Sessions last longer than the arrival gap | Raise `CONCURRENT_SESSIONS` or lower `SESSIONS_PER_HOUR` |
+| Chromium crashes in the container | `/dev/shm` too small | `shm_size: "1gb"` is already set on the service — do not remove it |

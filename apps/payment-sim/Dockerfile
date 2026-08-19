@@ -21,7 +21,6 @@ WORKDIR /app
 # Manifests first so the `npm ci` layer stays cached until dependencies change.
 # npm ci validates package-lock.json against EVERY workspace, so all of them
 # must be present even though this image only builds one service.
-# (Wave 4: add `COPY apps/web/package.json apps/web/` here when apps/web lands.)
 COPY package.json package-lock.json tsconfig.base.json ./
 COPY packages/shared/package.json         packages/shared/
 COPY packages/catalog-data/package.json   packages/catalog-data/
@@ -31,6 +30,11 @@ COPY apps/catalog-service/package.json    apps/catalog-service/
 COPY apps/checkout-service/package.json   apps/checkout-service/
 COPY apps/payment-sim/package.json        apps/payment-sim/
 COPY apps/storefront-api/package.json     apps/storefront-api/
+COPY apps/traffic-generator/package.json  apps/traffic-generator/
+COPY apps/web/package.json                apps/web/
+# The traffic-generator workspace depends on playwright, whose postinstall would
+# otherwise download ~1GB of browsers into a service image that never uses them.
+ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 RUN npm ci
 
 # Sources: the workspace packages this service links against, then the service.

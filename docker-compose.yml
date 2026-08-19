@@ -223,34 +223,42 @@ services:
         - -e
         - fetch('http://127.0.0.1:3005/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
 
-# =============================================================================
-# PLACEHOLDER — Wave 5 (P8) fills this in. `make traffic` already targets it.
-#
-# The traffic generator is a Playwright container driving real browser engines
-# against http://nginx:8080 from inside this network. It is behind a compose
-# profile so `docker compose up -d` never starts it implicitly.
-#
-#   traffic-generator:
-#     build:
-#       context: .
-#       dockerfile: apps/traffic-generator/Dockerfile
-#     image: easyshop/traffic-generator:local
-#     init: true
-#     restart: "no"
-#     networks: [easyshop]
-#     env_file:
-#       - .env
-#     environment:
-#       TARGET_URL: ${TARGET_URL:-http://nginx:8080}
-#       CONCURRENT_SESSIONS: ${CONCURRENT_SESSIONS:-4}
-#       SESSIONS_PER_HOUR: ${SESSIONS_PER_HOUR:-120}
-#       HEADLESS: ${HEADLESS:-true}
-#     depends_on:
-#       nginx:
-#         condition: service_healthy
-#     profiles: ["traffic"]
-#     shm_size: "1gb"        # Chromium needs more than the 64MB default
-# =============================================================================
+  # ---------------------------------------------------------------------------
+  # traffic-generator — Playwright driving real Chromium/Firefox/WebKit sessions
+  # against http://nginx:8080 from inside this network.
+  #
+  # Behind a compose profile, so `docker compose up -d` never starts it
+  # implicitly. Run it with `make traffic` (foreground, Ctrl-C to stop) or
+  # `docker compose --profile traffic up -d traffic-generator`.
+  #
+  # It is the shopper, not an instrumented application: the RUM sessions it
+  # produces come from the pages it loads, which OneAgent injected at the edge.
+  # ---------------------------------------------------------------------------
+  traffic-generator:
+    build:
+      context: .
+      dockerfile: apps/traffic-generator/Dockerfile
+    image: easyshop/traffic-generator:local
+    init: true
+    restart: "no"
+    networks: [easyshop]
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      TARGET_URL: ${TARGET_URL:-http://nginx:8080}
+      CONCURRENT_SESSIONS: ${CONCURRENT_SESSIONS:-4}
+      SESSIONS_PER_HOUR: ${SESSIONS_PER_HOUR:-120}
+      HEADLESS: ${HEADLESS:-true}
+      DRY_RUN: ${DRY_RUN:-false}
+      MAX_SESSIONS: ${MAX_SESSIONS:-0}
+    depends_on:
+      nginx:
+        condition: service_healthy
+    profiles: ["traffic"]
+    # Chromium needs far more than the 64MB default /dev/shm or tabs crash.
+    shm_size: "1gb"
 
 # =============================================================================
 # DEBUGGING — the backend services intentionally publish NO host ports. They

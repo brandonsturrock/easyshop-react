@@ -81,7 +81,14 @@ make ps      # check container health
 make logs    # tail logs from every service
 
 # generate traffic (Playwright browsers, real user journeys)
-make traffic
+make traffic        # foreground, Ctrl-C to stop
+make traffic-up     # background, for a demo that should keep producing load
+make traffic-logs   # one JSON line per finished session
+make traffic-stop
+make traffic-smoke  # eight sessions back to back, then exit
+
+# measure LCP + XHR through the same throttling the generator uses
+make measure
 
 make down    # stop the stack
 make clean   # stop, remove volumes, clean build artifacts
@@ -93,12 +100,18 @@ For Dynatrace OneAgent installation and RUM configuration, see `ops/dynatrace/RE
 
 ## Measured performance
 
-_Placeholder — filled in by package P9 after tuning against a live Dynatrace tenant._
+Measured with `make measure` (12–18 hard navigations through the traffic generator's own browser
+profiles and per-session network throttling: 12 Mbps ± 5, 45 ms ± 25 RTT), against the compose
+stack on a developer machine. Re-run it on the VM — the LAT_* knobs are the dial.
 
 | Metric | Target | Measured | Tuned env values |
 |---|---|---|---|
-| Median LCP | 2–4s | _TBD_ | _TBD_ |
-| XHR action duration (p50/p95) | 300–750ms | _TBD_ | _TBD_ |
-| `payment-sim` failure rate | ~4% (3% decline + 1% error) | _TBD_ | _TBD_ |
-| `catalog-service` detail failure rate | ~0.5% | _TBD_ | _TBD_ |
+| Median LCP (all routes) | 2–4s | **2.08s** (p95 4.07s) | no throttle or cache change needed; `/images/` stays `max-age=300` |
+| LCP by route | — | home 0.68s · category 2.96s · product 2.66s | home's hero PNG is not behind an XHR, so it is the fast outlier |
+| XHR action duration (p50/p95) | 300–750ms | **347ms / 577ms** | `LAT_CATALOG_LIST` 360±90, `LAT_CATALOG_DETAIL` 330±80, `LAT_CATALOG_SEARCH` 400±110, `LAT_CART` 240±70, `LAT_CHECKOUT_VALIDATE` 380±100, `LAT_AUTH_LOGIN` 480±120, `LAT_AUTH_SESSION` 90±30 |
+| `payment-sim` failure rate | ~4% (3% decline + 1% error) | as configured | `PAYMENT_DECLINE_RATE=0.03`, `PAYMENT_ERROR_RATE=0.01`, `PAYMENT_SLOW_RATE=0.02` |
+| `catalog-service` detail failure rate | ~0.5% | as configured | `CATALOG_DETAIL_ERROR_RATE=0.005` |
 
+The plan's §5.1 latency table was a first guess and produced an XHR p50 of ~110ms — well under
+target. The values above supersede it, and are set in both `.env.example` and the in-code service
+defaults so they cannot drift apart. See `docs/build-log/wave-5.md` for the before/after numbers.

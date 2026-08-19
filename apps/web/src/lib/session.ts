@@ -10,7 +10,7 @@ export function getSessionId(): string {
   try {
     const existing = window.localStorage.getItem(SESSION_KEY);
     if (existing) return existing;
-    const created = crypto.randomUUID();
+    const created = newSessionId();
     window.localStorage.setItem(SESSION_KEY, created);
     return created;
   } catch {
@@ -22,8 +22,26 @@ export function getSessionId(): string {
 
 let memorySessionId: string | undefined;
 function fallbackSessionId(): string {
-  if (!memorySessionId) memorySessionId = crypto.randomUUID();
+  if (!memorySessionId) memorySessionId = newSessionId();
   return memorySessionId;
+}
+
+/**
+ * crypto.randomUUID() only exists in a SECURE CONTEXT. The demo is served over
+ * plain http:// from a VM, where it is undefined — and every API call would
+ * then throw before it is made, leaving the whole SPA in an error state. It
+ * works on localhost only because browsers treat localhost as secure, which is
+ * exactly why this was invisible in local testing.
+ */
+function newSessionId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  return `s-${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 14)}`;
 }
 
 const TOKEN_KEY = "easyshop.authToken";

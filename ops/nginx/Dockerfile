@@ -26,6 +26,9 @@ RUN test -f apps/web/package.json || { \
       exit 1; \
     }
 
+# The traffic-generator workspace depends on playwright, whose postinstall would
+# otherwise download ~1GB of browsers into this build stage.
+ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 RUN npm ci
 
 # @easyshop/shared must be built first: apps/web imports its types from

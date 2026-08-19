@@ -74,7 +74,7 @@ export function createApp() {
     res.json({ status: "ok", service: SERVICE_NAME, uptime: process.uptime() });
   });
 
-  app.use(latencyMiddleware(latencyFromEnv("LAT_CART", { mean: 60, stdDev: 20, min: 25, max: 160 })));
+  app.use(latencyMiddleware(latencyFromEnv("LAT_CART", { mean: 240, stdDev: 70, min: 110, max: 500 })));
   app.use(requireSession);
 
   app.get("/cart", (req: Request, res: Response) => {

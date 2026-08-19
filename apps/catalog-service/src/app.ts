@@ -23,9 +23,9 @@ import { searchProducts } from "./search.js";
 
 const logger = createLogger("catalog-service");
 
-const LIST_DEFAULTS = { mean: 90, stdDev: 30, min: 40, max: 220 };
-const DETAIL_DEFAULTS = { mean: 70, stdDev: 25, min: 30, max: 180 };
-const SEARCH_DEFAULTS = { mean: 160, stdDev: 55, min: 70, max: 400 };
+const LIST_DEFAULTS = { mean: 360, stdDev: 90, min: 180, max: 700 };
+const DETAIL_DEFAULTS = { mean: 330, stdDev: 80, min: 160, max: 650 };
+const SEARCH_DEFAULTS = { mean: 400, stdDev: 110, min: 200, max: 800 };
 
 function notFound(res: Response, code: string, message: string): void {
   const body: ApiError = { code, message, status: 404 };

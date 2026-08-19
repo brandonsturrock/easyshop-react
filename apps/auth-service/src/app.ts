@@ -13,8 +13,8 @@ import { SessionStore } from "./sessions.js";
 
 const logger = createLogger("auth-service");
 
-const LOGIN_DEFAULTS = { mean: 240, stdDev: 70, min: 120, max: 600 };
-const SESSION_DEFAULTS = { mean: 40, stdDev: 15, min: 15, max: 110 };
+const LOGIN_DEFAULTS = { mean: 480, stdDev: 120, min: 240, max: 900 };
+const SESSION_DEFAULTS = { mean: 90, stdDev: 30, min: 40, max: 220 };
 
 function bearerToken(req: Request): string | undefined {
   const header = req.headers.authorization;
